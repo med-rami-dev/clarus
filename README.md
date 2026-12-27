@@ -95,13 +95,13 @@ The AI features, which need more power, are off until you turn them on.
 
 **Want to see everything?** Visit the website for all the features, pictures and sound examples.
 
-<a href="https://clarusmic.com/#features"><img src="docs/img/button-features.svg" height="52" alt="See all features on clarusmic.com"></a>
+<a href="https://clarusmic.com/#features"><img src="docs/img/button-visit.svg" height="72" alt="Visit clarusmic.com"></a>
 
 <br>
 
 ## Ready to sound better?
 
-<a href="https://clarusmic.com/#download"><img src="docs/img/button-download.svg" height="52" alt="Download for Windows"></a>
+<a href="https://clarusmic.com/#download"><img src="docs/img/button-get-windows.svg" height="72" alt="Download for Windows"></a>
 
 Run the installer, accept the free **VB-CABLE** driver when it is offered,<br>
 then choose **Clarus Mic** as the microphone in Discord, OBS or your game.
