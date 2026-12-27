@@ -1,0 +1,42 @@
+Last updated: December 17, 2026
+
+Clarus Mic is made by Mohamed Rami. This policy explains what the app does with your information. In short: the app sends your voice only to your own PC, and it does not collect, keep or share anything about you.
+
+# What the app does
+Clarus Mic lets you use your Android phone as a microphone for Clarus, a voice app on your Windows PC. The phone records your voice and sends it to the PC you connect to, over your own Wi-Fi network or a USB cable.
+
+# Information the app uses
+- Your voice: the app records from the microphone only while the mic is on, and a notification shows the whole time. The sound goes straight to the PC you chose as it is recorded. It is not saved on the phone, and it is never sent to the developer or to any server on the internet.
+- The camera: used only while the QR scanner is open, to read the QR code shown in Clarus. The pictures are read on the phone and are never saved or sent anywhere.
+- Your PC's details: the app remembers the address, name and code of the PCs you connect to, and your settings, so you don't have to type them again. This stays on your phone.
+- Your phone's name: when it connects, the app tells Clarus your phone's name (for example the name set in your phone's settings, or its model) and the code, so Clarus can show which phone is connected and check the code.
+- Finding your PC: to find Clarus on your Wi-Fi, the app sends a small search message to the devices on your local network. Only Clarus answers it.
+
+# What the app does not do
+- It has no accounts or sign-ups.
+- It has no ads, analytics or crash reporting tools.
+- It does not sell or share your information. The developer never receives your voice or any other information from the app.
+- It does not use the internet. It only talks to devices on your own local network or over the USB cable.
+
+# Permissions
+- Microphone: to record your voice while the mic is on.
+- Camera: to scan the QR code in Clarus. You can type the address and code instead.
+- Notifications: to show that the mic is on, with Mute and Stop.
+- Network and Wi-Fi state: to find your PC and send your voice to it on your local network.
+- Keep the phone awake: so the mic keeps working with the screen off.
+- Vibrate: a short buzz when a QR code is read.
+
+# Security
+Over Wi-Fi, Clarus only accepts a phone that has the code shown on the PC. The sound itself is sent without encryption on your local network, so use Wi-Fi networks you trust, or the USB cable.
+
+# Children
+The app does not collect personal information from anyone, children included.
+
+# Your choices
+You can stop the mic at any time from the app or the notification. You can turn off the microphone or camera permission in your phone's settings. Uninstalling the app removes everything it saved on your phone.
+
+# Changes to this policy
+If this policy changes, the new version will be in the app and at the same web address, with a new date at the top.
+
+# Contact
+For questions about this policy, contact Mohamed Rami at the developer email shown on the Clarus Mic page on Google Play.

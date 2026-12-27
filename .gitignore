@@ -1,0 +1,29 @@
+node_modules/
+engine/build/
+engine/build-ai-*/
+app/engine-bin/
+app/dist/
+*.wav
+phone-app/android/build/
+phone-app/android/keystore/
+phone-app/android/.gradle/
+phone-app/android/local.properties
+engine/thirdparty/deepfilternet/clarus_df/target/
+app/src-tauri/target/
+app/src-tauri/gen/
+
+# Local release builds (release-local.ps1)
+release/
+*.release-backup
+
+# VB-CABLE package, downloaded from VB-Audio by tools/vbcable.ps1 at build time
+app/src-tauri/vbcable/
+
+# Signing keys and local settings: never commit these
+.tauri/
+*.key
+*.key.pub
+*.jks
+*.keystore
+.env
+.env.*

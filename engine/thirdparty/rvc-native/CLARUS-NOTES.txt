@@ -1,0 +1,28 @@
+rvc-native in Clarus (AI voices)
+================================
+
+What it is
+  rvc-native: a C++20 engine that runs RVC v2 voice models (.pth) without Python,
+  PyTorch or ONNX Runtime. From w-okada/voice-changer (src/engines/rvc), MIT licence
+  (LICENSE here). Copied at commit ee3b8796e049c75ad103cf1e02cbfef99710f723 (Dec 22 2026).
+  The original README is README.ja.md (Japanese); the API is docs/core_api.md and
+  include/rvcn/rvcn.h.
+
+  DirectML headers: third_party/DirectX-Headers (Microsoft, MIT). DirectML.dll itself is
+  the one Windows ships; the engine loads it at run time.
+
+How Clarus uses it
+  bin/clarus_rvc.dll is built from this folder with MinGW-w64 (build-dll.sh). CMake copies
+  it next to clarus_engine.exe. The engine loads it at run time (Source/AiVoice.h), so
+  Clarus builds and runs without it; only the AI voices need it.
+
+  Only the C "core API" (rvcn_stream_*) is used. Backends: DirectML (graphics card) and
+  the CPU (needs AVX2, any Ryzen or Intel since 2013).
+
+Models it needs (not in the installer; Clarus downloads them the first time):
+  hubert_base.pt   ContentVec / HuBERT base (MIT), from lj1995/VoiceConversionWebUI
+  rmvpe.pt         RMVPE pitch tracker (Apache-2.0), from lj1995/VoiceConversionWebUI
+  voice files      RVC v2 .pth (and optional .index) that the user adds; Clarus ships none.
+
+Rebuild the DLL
+  sh build-dll.sh      (needs x86_64-w64-mingw32-g++-posix)

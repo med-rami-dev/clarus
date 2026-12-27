@@ -1,0 +1,7 @@
+RNNoise (https://github.com/xiph/rnnoise), tag v0.1.1, BSD 3-clause licence (see COPYING).
+
+Changes made for Clarus, so it compiles with Microsoft's compiler:
+- variable-length arrays in celt_lpc.c and pitch.c replaced by fixed-size
+  arrays (RNN_MAX_STACK_FRAME, defined in arch.h)
+- M_PI defined in denoise.c when the platform does not provide it
+- training scripts and the model file reader are not included

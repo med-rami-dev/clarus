@@ -1,0 +1,33 @@
+Last updated: December 17, 2026
+
+These terms apply when you use Clarus Mic, an app made by Mohamed Rami. By installing or using the app, you agree to them. If you don't agree, please don't use the app.
+
+# What the app is
+Clarus Mic lets you use your Android phone as a microphone for Clarus, a voice app on your Windows PC. It needs Clarus running on your PC. Clarus is a separate app and may come with its own terms.
+
+# Using the app
+- You may install the app and use it on your own devices.
+- Use the app only in ways that are allowed by the laws that apply to you.
+- Don't use the app to record or send anyone's voice without their consent where the law requires it.
+- Don't copy, sell or share modified copies of the app, and don't try to get around how it works, except where the law allows it.
+
+# Your devices and network
+You are responsible for your phone, your PC and your network. The app sends sound on your local network without encryption, so use Wi-Fi networks you trust, or the USB cable. USB needs USB debugging turned on, which you can turn off again in your phone's settings when you are done.
+
+# Privacy
+How the app uses your information is explained in the Clarus Mic Privacy Policy.
+
+# No warranty
+The app is provided "as is", without any warranty of any kind. It may not work with every phone, PC or network, and the sound may drop or be delayed.
+
+# Limitation of liability
+As far as the law allows, Mohamed Rami is not responsible for any loss or damage that comes from using the app or not being able to use it.
+
+# Open-source software
+Clarus Mic uses ZXing for reading QR codes and the Kotlin standard library. Both are open-source software under the Apache License 2.0 (apache.org/licenses/LICENSE-2.0).
+
+# Changes to these terms
+If these terms change, the new version will be in the app and at the same web address, with a new date at the top. Using the app after a change means you accept the new terms.
+
+# Contact
+For questions about these terms, contact Mohamed Rami at the developer email shown on the Clarus Mic page on Google Play.

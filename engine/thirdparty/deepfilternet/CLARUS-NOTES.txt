@@ -1,0 +1,94 @@
+DeepFilterNet in Clarus
+=======================
+
+Clarus uses DeepFilterNet for the denoiser's "High quality" setting. RNNoise
+(engine/thirdparty/rnnoise) stays the default "Standard" setting.
+
+What is here
+------------
+bin/clarus_df.dll
+    A ready-built library for Windows (x64), built with Visual Studio's
+    compiler. Since 1.7.6, build-windows.ps1, build-installer.ps1 and the GitHub
+    workflow rebuild it natively with Visual Studio's compiler (in C:\cdf, to
+    keep paths short) and copy the result over this file before the engine is
+    built. This copy is only used when that native build fails. CMake copies it next to
+    clarus_engine.exe, and app/scripts/copy-engine.js copies it into the
+    installer. The engine loads it when the user picks High quality. If it is
+    missing, the engine stays on RNNoise and the app says so.
+    sha256 989e82bd3de4b71bbcfa80269eaed8ff6205faf7f381d558e96ee0639ebd0e02
+
+clarus_df/
+    A small Rust wrapper (C functions clarus_df_create, clarus_df_process,
+    clarus_df_free, ...) around libDF. The model is built into the library.
+    Every call catches panics, and a failed frame passes the sound through
+    unchanged, so the library can never take the engine down.
+
+deep_filter/
+    libDF 0.5.6 by Hendrik Schroeter, taken from the DeepFilterLib-0.5.6 source
+    package on PyPI. Licensed MIT or Apache-2.0 (LICENSE-MIT, LICENSE-APACHE).
+    Project: https://github.com/Rikorose/DeepFilterNet
+
+models/DeepFilterNet3_onnx.tar.gz
+    The DeepFilterNet3 model (same licence).
+    sha256 c94d91f70911001c946e0fabb4aa9adc37045f45a03b56008cb0c8244cb63616
+
+Clarus change to libDF
+----------------------
+deep_filter/src/tract.rs: the original skipped any 10 ms frame quieter than
+about -70 dBFS and returned silence without moving its internal buffers on.
+In a quiet room that left keyboard clicks between words less cleaned (they
+came out about 12 dB louder than with RNNoise in our tests). Clarus removes
+that shortcut so every frame goes through the model. The change is marked
+with a "Clarus:" comment.
+
+Level (Clarus 1.7.6)
+--------------------
+DeepFilterNet judges what is voice partly by loudness. With a quiet mic it
+treated soft speech as noise: in our tests a voice peaking at -30 dBFS had a
+quarter of its speech cut by more than 6 dB, and at -40 dBFS nearly all of it,
+while RNNoise stayed at 2-3%. That is the "cutting voice" and buzzy leftover
+people heard. engine/Source/DeepFilter.h now brings the sound to about -14 dBFS
+before the model (slow automatic gain, at most +30 dB) and undoes exactly that
+gain on the way out, matched to the model's 3-frame delay, so the output level
+is unchanged. Cut rates then stay between 3.5% and 17.5% from -1 to -40 dBFS.
+
+Both stages always run
+----------------------
+libDF skips its second stage above 20 dB local SNR, and both stages above 30 dB.
+A voice crosses those limits many times a second, and each switch cut speech: with
+keyboard noise, 23% of speech frames lost more than 6 dB. clarus_df sets both limits
+to 100 dB so the stages always run (now under 4%), for about 50% more CPU time in
+the whole High quality chain (about 1 ms per 10 ms frame, measured on Windows).
+
+Speed
+-----
+The model runs on the audio thread, one 10 ms frame at a time. On Linux it
+takes about 0.5 ms per frame on average. The engine counts frames that take
+over 6 ms and writes a line to clarus.log ("High quality denoiser: N slow
+frames ..."). If slow frames keep coming, it switches to Standard by itself and
+the app says so, rather than letting the sound break up.
+
+Delay
+-----
+The model looks 2 frames ahead (20 ms) plus its 10 ms window, and the engine
+buffers one more 10 ms frame: 40 ms for the stage, against about 31 ms for the
+Standard noise-profile filter + RNNoise. High quality adds about 9-10 ms.
+
+Rebuilding clarus_df.dll
+------------------------
+On Windows, with Rust installed (https://rustup.rs):
+
+    cd engine\thirdparty\deepfilternet\clarus_df
+    cargo build --release
+    copy target\release\clarus_df.dll ..\bin\
+
+From Linux, cross-building with MinGW:
+
+    rustup target add x86_64-pc-windows-gnu
+    sudo apt install gcc-mingw-w64-x86-64
+    cargo build --release --target x86_64-pc-windows-gnu
+    cp target/x86_64-pc-windows-gnu/release/clarus_df.dll ../bin/
+
+(.cargo/config.toml links the C runtime statically, so the DLL needs only
+Windows' own system DLLs.) On Linux, `cargo build --release` makes
+libclarus_df.so, which the Linux test build of the engine loads the same way.

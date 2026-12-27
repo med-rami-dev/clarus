@@ -1,0 +1,19 @@
+{
+  "name": "clarus",
+  "productName": "Clarus",
+  "version": "1.0.1",
+  "description": "Clarus",
+  "author": "Mohamed Rami",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "scripts": {
+    "copy-engine": "node scripts/copy-engine.js",
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "pack": "tauri build --no-bundle",
+    "dist": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

@@ -1,0 +1,5 @@
+# CTranslate2 (ct2rs) is built with the static C runtime on Windows, so every
+# other C/C++ part (sentencepiece, onig, esaxx) must use it too, or the link fails
+# with LNK2038 "RuntimeLibrary mismatch".
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

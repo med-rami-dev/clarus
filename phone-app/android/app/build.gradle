@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'dev.medrami.clarusmic'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'dev.medrami.clarusmic'
+        minSdk 23
+        targetSdk 36   // Android 16, which Google Play asks for from August 31, 2026
+        versionCode 4
+        versionName '1.3'
+    }
+
+    buildTypes {
+        release {
+            // Drops the parts of the Kotlin library the app does not use
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+}
+
+dependencies {
+    // Reads the QR code shown in Clarus (Apache 2.0)
+    implementation 'com.google.zxing:core:3.5.3'
+}

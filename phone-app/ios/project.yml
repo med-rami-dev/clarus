@@ -1,0 +1,24 @@
+# Backup for XcodeGen (https://github.com/yonaskolb/XcodeGen), if ClarusMic.xcodeproj ever
+# needs to be made again: run "xcodegen" in this folder. Not needed to build the app.
+name: ClarusMic
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  ClarusMic:
+    type: application
+    platform: iOS
+    sources: [ClarusMic]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.medrami.clarusmic
+        PRODUCT_NAME: ClarusMic
+        INFOPLIST_FILE: ClarusMic/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "1.3"
+        CURRENT_PROJECT_VERSION: "2"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

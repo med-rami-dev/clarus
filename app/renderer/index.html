@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Clarus</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="i18n.js"></script>
+</head>
+<body>
+  <div id="main-screen" class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-logo" id="brand-logo"></span>
+      <h1 class="wordmark">Clarus</h1>
+    </div>
+    <nav class="pages">
+      <div class="nav" id="page-choice" role="tablist" aria-label="Page">
+        <button role="tab" data-page="effects" title="Voice effects: clean up and shape your voice"><i data-icon="sparkles"></i><span class="tab-label">Voice effects</span></button>
+        <button role="tab" data-page="mixer" title="Mixer: your mic and program volumes"><i data-icon="sliders-v"></i><span class="tab-label">Mixer</span></button>
+        <button role="tab" data-page="phone" title="Phone mic: use your phone as a mic"><i data-icon="mobile-notch"></i><span class="tab-label">Phone mic</span></button>
+        <button role="tab" data-page="ai" title="Live AI: captions, translation and voice commands"><i data-icon="brain"></i><span class="tab-label">Live AI</span></button>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <button id="update-pill" class="update-pill" title="An update is ready. Install it when it suits you." hidden>
+        <i data-icon="rocket"></i><span>Update ready</span>
+      </button>
+      <button id="open-settings" class="tool" title="Settings" aria-label="Settings">
+        <i data-icon="settings"></i>
+      </button>
+      <button id="mode" class="tool" title="Switch to compact view" aria-label="Switch between compact and full view">
+        <i data-icon="sidebar" class="to-compact"></i>
+        <i data-icon="expand" class="to-full"></i>
+      </button>
+    </div>
+  </aside>
+
+  <section class="toolbar">
+    <label class="device source" id="src-in" title="Microphone">
+      <i data-icon="microphone"></i>
+      <i class="badge" aria-hidden="true"></i>
+      <select id="input" aria-label="Microphone"></select>
+      <span id="meter-in-value" class="device-db" title="Mic level in dB">–</span>
+      <i data-icon="angle-small-down" class="caret"></i>
+      <div class="led mini" id="meter-in" aria-hidden="true"><div class="lit"></div><i class="peak"></i></div>
+    </label>
+    <label class="device source" id="src-out" title="Where the cleaned sound goes: headphones or a virtual cable">
+      <i data-icon="headphones"></i>
+      <i class="badge" aria-hidden="true"></i>
+      <select id="output" aria-label="Output"></select>
+      <span id="meter-out-value" class="device-db" title="Output level in dB">–</span>
+      <i data-icon="angle-small-down" class="caret"></i>
+      <div class="led mini" id="meter-out" aria-hidden="true"><div class="lit"></div><i class="peak"></i></div>
+    </label>
+    <button id="refresh" class="tool" title="Look for devices again" aria-label="Refresh devices">
+      <i data-icon="refresh"></i>
+    </button>
+    <button id="tour-start" class="tool" title="How this tab works" aria-label="How this tab works"><b aria-hidden="true">?</b></button>
+  </section>
+
+  <div class="stage">
+
+  <section class="path" id="path" aria-label="Signal status" hidden>
+    <div class="path-row" id="path-mic">
+      <i class="dot"></i>
+      <span class="path-what">Mic</span>
+      <span class="path-text"></span>
+    </div>
+    <div class="path-row" id="path-out">
+      <i class="dot"></i>
+      <span class="path-what">Output</span>
+      <span class="path-text"></span>
+      <button id="cable-action" hidden></button>
+    </div>
+  </section>
+
+  <div id="error" class="error" hidden></div>
+
+  <main id="cards"></main>
+
+  <section id="mixer" class="mixer" aria-label="Mixer" hidden>
+    <div class="mixer-desk">
+      <div class="desk-head">
+        <div class="streamer-bar" id="streamer-bar">
+          <label class="streamer-switch" title="Set what you hear and what your stream hears separately.">
+            <i data-icon="podcast"></i>
+            <strong>Streamer mode</strong>
+            <span class="switch"><input type="checkbox" id="streamer-on"><i></i></span>
+          </label>
+          <div class="streamer-out" id="streamer-out" hidden>
+            <span>Stream goes to</span>
+            <button class="stream-listen" id="stream-listen" aria-pressed="false"><i data-icon="headphones"></i><span>Hear your stream</span></button>
+          </div>
+          <p class="streamer-note" id="streamer-note" hidden></p>
+        </div>
+        <div class="app-shelf" id="app-shelf" title="Drag a program onto a track">
+          <strong class="shelf-head">Playing now</strong>
+          <div class="chips" id="shelf-chips"></div>
+        </div>
+      </div>
+      <div class="strips" id="strips"></div>
+    </div>
+    <div class="mixer-foot">
+      <p id="reset-text" role="status"></p>
+      <div class="mixer-reset" id="mixer-reset">
+        <button id="reset-outputs" class="tour-replay" title="Sound stuck on the wrong output, or gone? This puts every program back on the Windows output, closed ones too, like Reset in the Windows Volume mixer. It also sets every track's Your output to Same as Windows and clears outputs you picked in the Windows Volume mixer."><i data-icon="refresh"></i>Put every program back</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="phone" class="phone" aria-label="Phone mic" hidden>
+    <div class="phone-top">
+      <div class="phone-state" id="phone-state">
+        <span class="phone-badge"><i data-icon="mobile-notch"></i><i class="dot"></i></span>
+        <div>
+          <h2 id="phone-title">Use your phone as the mic</h2>
+          <p id="phone-sub">Your Android phone or iPhone records your voice and Clarus cleans it, like a mic plugged into this PC.</p>
+        </div>
+      </div>
+      <div class="phone-controls">
+        <label class="phone-allow" title="Opens Clarus to phones on your Wi-Fi and USB cable">
+          <span>Let my phone connect</span>
+          <span class="switch"><input type="checkbox" id="phone-enabled" aria-label="Let my phone connect"><i></i></span>
+        </label>
+        <button id="phone-use" class="primary"><i data-icon="microphone"></i><span>Use phone as mic</span></button>
+      </div>
+    </div>
+
+    <div class="phone-cards">
+      <div class="phone-card" id="phone-get">
+        <h3><i data-icon="mobile-notch"></i>1. Get the app</h3>
+        <p class="phone-os"><i data-icon="brand-android"></i><span id="phone-get-text">Turn on Let my phone connect, then open the link below in your phone's browser to download Clarus Mic. Android 6 or newer.</span></p>
+        <div class="phone-url" id="phone-url-box" hidden>
+          <span class="phone-url-label">On your Android phone, open</span>
+          <code id="phone-url"></code>
+        </div>
+        <p class="phone-fine" id="phone-get-fine">Or plug the phone in by USB and press Install on phone in the USB card.</p>
+        <p class="phone-os"><i data-icon="brand-apple"></i><span>iPhone: build Clarus Mic from the Xcode project that comes with Clarus (the phone-app/ios folder) on a Mac and install it on your iPhone. iOS 16 or newer.</span></p>
+      </div>
+
+      <div class="phone-card" id="phone-wifi">
+        <h3><i data-icon="wifi"></i>2. Connect over Wi-Fi</h3>
+        <p>Keep the phone on the same Wi-Fi as this PC. In Clarus Mic, tap <strong>Scan QR code</strong> and point it at this code. It connects right away.</p>
+        <div class="phone-qr-row">
+          <div class="phone-qr" id="phone-qr-box" title="Scan with Clarus Mic">
+            <canvas id="phone-qr" width="148" height="148" aria-label="QR code for Clarus Mic"></canvas>
+            <span class="phone-qr-off" id="phone-qr-off"><i data-icon="qrcode"></i></span>
+          </div>
+          <div class="phone-qr-side">
+            <p class="phone-qr-or">Or pick <strong id="phone-pc" data-tr-slot>this PC</strong> in the app and type this code:</p>
+            <div class="phone-code-row">
+              <span class="phone-code" id="phone-code" aria-label="Pairing code">----</span>
+              <button id="phone-new-code" class="ghost" title="Make a new code. Phones that use the old code can no longer connect."><i data-icon="refresh"></i><span>New code</span></button>
+            </div>
+          </div>
+        </div>
+        <p class="phone-fine" id="phone-wifi-fine"></p>
+      </div>
+
+      <div class="phone-card" id="phone-usb">
+        <h3><i data-icon="usb-pendrive"></i>Or connect by USB cable</h3>
+        <p id="phone-usb-text">Turn on Let my phone connect to look for a phone on USB.</p>
+        <ul class="phone-devices" id="phone-devices"></ul>
+        <div class="phone-usb-actions">
+          <button id="phone-adb-pick" class="ghost" hidden><i data-icon="plug-connection"></i><span>Find adb.exe</span></button>
+          <button id="phone-adb-get" class="ghost" hidden><i data-icon="download"></i><span>Get Platform-Tools</span></button>
+          <button id="phone-iproxy-pick" class="ghost" hidden><i data-icon="brand-apple"></i><span>Find iproxy.exe</span></button>
+        </div>
+        <p class="phone-fine" id="phone-usb-fine">USB has the least delay and needs no Wi-Fi. Android phones use Android's adb tool and USB debugging. iPhones use Apple's iPhone driver (from the Apple Devices app or iTunes) and the free iproxy tool from libimobiledevice.</p>
+      </div>
+    </div>
+
+    <div class="mixer-help phone-help">
+      <i data-icon="shield-check"></i>
+      <div>
+        <p>Your voice goes straight from the phone to this PC, over your own Wi-Fi or cable. Nothing goes through the internet. Over Wi-Fi, only a phone with the code above can connect, so keep the QR code to yourself.</p>
+        <p>The first time you turn this on, Windows may ask whether Clarus can use the network. Allow it on <strong>private networks</strong> so the phone can find this PC over Wi-Fi. USB works either way.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="ai" class="ai" aria-label="Live AI" hidden>
+    <div class="ai-pc" id="ai-pc">
+      <span class="ai-pc-icon"><i data-icon="microchip"></i></span>
+      <div class="ai-pc-text">
+        <h2 id="ai-pc-title">Checking this PC…</h2>
+        <p id="ai-pc-sub">Clarus suggests models that fit your PC. You can pick any of them; it only warns you.</p>
+      </div>
+      <span class="ai-tier" id="ai-tier" hidden></span>
+    </div>
+
+    <div class="ai-cards">
+      <!-- Translated captions -->
+      <div class="ai-card" id="cap-card">
+        <div class="ai-card-head">
+          <h3><i data-icon="subtitles"></i>Translated captions</h3>
+          <label class="ai-switch"><span id="cap-state">Off</span>
+            <span class="switch"><input type="checkbox" id="cap-on" aria-label="Translated captions"><i></i></span></label>
+        </div>
+        <p class="ai-lead">Shows what your teammates say, translated into your language, in a small see-through box on top of the game. Each line shows up about 1 to 3 seconds after they finish speaking.</p>
+
+        <div class="ai-row">
+          <label for="cap-app">Listen to</label>
+          <select id="cap-app"></select>
+        </div>
+        <p class="ai-lead" id="cap-app-note"></p>
+        <div class="ai-row two">
+          <div><label for="cap-target">Show captions in</label><select id="cap-target"></select></div>
+          <div><label for="cap-source">They speak</label><select id="cap-source"></select></div>
+        </div>
+        <div class="ai-row" id="cap-likely-row">
+          <label for="cap-likely-add">Languages they may speak</label>
+          <div class="likely-pick"><div class="chips" id="cap-likely"></div><select id="cap-likely-add"></select></div>
+          <p class="ai-hint">Clarus only picks between these, so a noisy line isn't heard as a random language and translated into nonsense. Leave it empty to allow any language.</p>
+        </div>
+        <div class="ai-row">
+          <label>Wait for whole sentences</label>
+          <div class="choice small wide" id="cap-wait">
+            <button data-value="quick">Quick</button><button data-value="normal">Normal</button><button data-value="careful">Careful</button></div>
+          <p class="ai-hint" id="cap-wait-note"></p>
+        </div>
+        <div class="ai-row">
+          <label for="cap-terms">Words to keep as they are</label>
+          <input type="text" id="cap-terms" maxlength="200" spellcheck="false" placeholder="Player names, map names, slang (e.g. Valorant, Jett, Ascent, clutch)">
+          <p class="ai-hint">Separate with commas. Captions spell these right, and translation leaves them as they are.</p>
+        </div>
+        <div class="ai-row toggle">
+          <div><strong>Leave out game voice lines</strong><span>Skips what the game itself says, like “Spike planted” or “Last enemy standing”, so only people are captioned and translated.</span></div>
+          <span class="switch"><input type="checkbox" id="cap-skip-game" aria-label="Leave out game voice lines"><i></i></span>
+        </div>
+        <div class="ai-row">
+          <label for="cap-skip">Also leave out</label>
+          <input type="text" id="cap-skip" maxlength="400" spellcheck="false" placeholder="Other lines to skip (e.g. enemy spotted, need backup)">
+          <p class="ai-hint">Separate with commas. Or press Skip next to a line under Latest lines below.</p>
+        </div>
+
+        <h4>Speech to text</h4>
+        <div class="ai-models" id="cap-whisper"></div>
+        <h4>Translation</h4>
+        <div class="ai-models" id="cap-translator"></div>
+
+        <div class="ai-row toggle">
+          <div><strong>Use the graphics card</strong><span id="cap-gpu-note">Faster and leaves the CPU to the game. Works with NVIDIA, AMD and Intel.</span></div>
+          <span class="switch"><input type="checkbox" id="cap-gpu" aria-label="Use the graphics card"><i></i></span>
+        </div>
+
+        <div class="ai-warn" id="cap-warn" hidden></div>
+        <div class="ai-need" id="cap-need" hidden></div>
+
+        <h4>Caption box</h4>
+        <div class="ai-row two">
+          <div><label>Text size</label><div class="choice small" id="cap-size">
+            <button data-value="s">Small</button><button data-value="m">Medium</button><button data-value="l">Large</button></div></div>
+          <div><label>Background</label><div class="choice small" id="cap-bg">
+            <button data-value="none">None</button><button data-value="dim">Dim</button><button data-value="solid">Solid</button></div></div>
+        </div>
+        <div class="ai-row two">
+          <div><label>Lines on screen</label><div class="choice small" id="cap-count">
+            <button data-value="2">2</button><button data-value="3">3</button><button data-value="4">4</button></div></div>
+          <div><label>Keep lines for</label><div class="choice small" id="cap-keep">
+            <button data-value="short" title="At least 5 seconds">Short</button><button data-value="normal" title="At least 8 seconds">Normal</button><button data-value="long" title="At least 12 seconds">Long</button></div></div>
+        </div>
+        <p class="ai-hint">Long lines always stay until you have had time to read them, even when new lines come in.</p>
+        <div class="ai-row toggle">
+          <div><strong>Show what they said too</strong><span>The original words in small type under the translation.</span></div>
+          <span class="switch"><input type="checkbox" id="cap-original" aria-label="Show the original words"><i></i></span>
+        </div>
+        <div class="ai-actions">
+          <button class="ghost" id="cap-arrange"><i data-icon="interactive"></i><span>Move the caption box</span></button>
+          <button class="ghost" id="cap-test"><i data-icon="subtitles"></i><span>Show a test line</span></button>
+        </div>
+
+        <div class="ai-live" id="cap-live" hidden>
+          <div class="ai-live-head"><span>Latest lines</span><span id="cap-speed"></span></div>
+          <ul id="cap-lines"></ul>
+        </div>
+      </div>
+
+      <!-- Voice commands -->
+      <div class="ai-card" id="vc-card">
+        <div class="ai-card-head">
+          <h3><i data-icon="waveform"></i>Voice commands</h3>
+          <label class="ai-switch"><span id="vc-state">Off</span>
+            <span class="switch"><input type="checkbox" id="vc-on" aria-label="Voice commands"><i></i></span></label>
+        </div>
+        <p class="ai-lead">Say <strong>“Clarus”</strong>, then a command, like <em>“Clarus, mute”</em> or <em>“Clarus, normal voice”</em>. Clarus mutes your mic while you speak the command and beeps in your headphones: one beep when it's done, two low ones when it didn't understand.</p>
+
+        <div class="ai-row two">
+          <div><label for="vc-lang">Command language</label><select id="vc-lang"></select></div>
+          <div><label for="vc-sense">Wake word sensitivity</label>
+            <div class="choice small" id="vc-sense"><button data-value="low">Low</button><button data-value="medium">Medium</button><button data-value="high">High</button></div></div>
+        </div>
+        <div class="ai-row toggle">
+          <div><strong>Hide commands from others</strong><span>Your friends don't hear the command. The mic is held while you say it.</span></div>
+          <span class="switch"><input type="checkbox" id="vc-hide" aria-label="Hide commands from others"><i></i></span>
+        </div>
+        <div class="ai-row toggle">
+          <div><strong>Hide the word “Clarus” too</strong><span>Keeps your voice 0.8 seconds behind so “Clarus” can be cut out as well. Your friends hear you a little late.</span></div>
+          <span class="switch"><input type="checkbox" id="vc-hideword" aria-label="Hide the word Clarus too"><i></i></span>
+        </div>
+
+        <div class="ai-voice" id="vc-voice">
+          <div>
+            <strong id="vc-voice-title">Teach Clarus your voice</strong>
+            <span id="vc-voice-text">Say “Clarus” 4 times. Clarus then answers your voice only, so a teammate or the game saying something close to it won't set it off.</span>
+          </div>
+          <div class="ai-voice-btns">
+            <button class="primary" id="vc-teach"><i data-icon="microphone"></i><span>Start</span></button>
+            <button class="ghost" id="vc-forget" hidden><span>Forget</span></button>
+          </div>
+        </div>
+
+        <div class="ai-need" id="vc-need" hidden></div>
+
+        <div class="ai-cmds-head">
+          <h4>Commands</h4>
+          <button class="ghost" id="vc-test"><i data-icon="bullseye"></i><span>Test</span></button>
+        </div>
+        <div class="ai-test" id="vc-test-out" hidden></div>
+        <ul class="ai-cmds" id="vc-cmds"></ul>
+        <div class="ai-cmds-head">
+          <h4>My commands</h4>
+          <button class="ghost" id="vc-add"><i data-icon="sliders-v"></i><span>Add a command</span></button>
+        </div>
+        <p class="ai-hint" id="vc-mine-empty">Make your own: pick the words you say after “Clarus” and what happens, like “Clarus, gaming mode” to turn on the denoiser, switch the voice and open Discord.</p>
+        <ul class="ai-cmds" id="vc-mine" hidden></ul>
+        <div class="ai-mine-edit" id="vc-mine-edit" hidden></div>
+        <div class="ai-actions">
+          <button class="ghost" id="vc-edit"><i data-icon="file-edit"></i><span>Edit commands</span></button>
+          <button class="ghost" id="vc-reload"><i data-icon="refresh"></i><span>Reload</span></button>
+          <button class="ghost" id="vc-sounds"><i data-icon="folder-open"></i><span>Sounds folder</span></button>
+          <button class="ghost" id="vc-notes"><i data-icon="memo"></i><span>Notes folder</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mixer-help ai-help">
+      <i data-icon="shield-check"></i>
+      <div>
+        <p>Everything runs on this PC. No sound or text goes to the internet; the models only download once, from where their makers publish them.</p>
+        <p>Captions listen to one program (Discord or the game), not to your mic. Voice commands listen to your mic only after it goes through Clarus's own link, so nothing else on the PC hears them.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="settings-screen" class="settings-screen" hidden>
+    <header class="settings-bar">
+      <button id="close-settings" class="tool" title="Back" aria-label="Back to the mixer">
+        <i data-icon="arrow-left"></i>
+      </button>
+      <h1>Settings</h1>
+    </header>
+
+    <div class="settings-scroll">
+      <div class="settings-body">
+
+        <section class="settings-group" aria-labelledby="sg-look">
+          <h2 id="sg-look"><i data-icon="palette"></i>Appearance</h2>
+          <div class="setting">
+            <div><h3>Language</h3><p>The language of the Clarus window. Captions and voice commands have their own under Live AI.</p></div>
+            <div class="device small language"><select id="language" aria-label="Language"></select><i data-icon="angle-small-down" class="caret"></i></div>
+          </div>
+          <div class="setting">
+            <div><h3>Theme</h3><p>Dark or light colours.</p></div>
+            <div class="choice" id="theme-choice">
+              <button data-value="dark">Dark</button>
+              <button data-value="light" data-tr="Light|theme">Light</button>
+            </div>
+          </div>
+          <div class="setting">
+            <div><h3>App colour</h3><p>The colour of switches, sliders and the icon, in dark and light themes.</p></div>
+            <div class="choice swatches" id="accent-choice">
+              <button data-value="orange"><i class="swatch"></i>Orange</button>
+              <button data-value="blue"><i class="swatch"></i>Blue</button>
+              <button data-value="red"><i class="swatch"></i>Red</button>
+            </div>
+          </div>
+          <div class="setting">
+            <div><h3>View</h3><p>Full shows everything. Compact is a narrow strip to keep beside a game or a call.</p></div>
+            <div class="choice" id="view-choice">
+              <button data-value="full">Full</button>
+              <button data-value="compact">Compact</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-group" aria-labelledby="sg-start">
+          <h2 id="sg-start"><i data-icon="power"></i>Startup and tray</h2>
+          <div class="setting" id="startup-setting" hidden>
+            <div><h3>Start with Windows</h3><p>Opens Clarus quietly in the tray when you sign in.</p></div>
+            <div class="choice" id="startup-choice">
+              <button data-value="on">On</button>
+              <button data-value="off">Off</button>
+            </div>
+          </div>
+          <div class="setting">
+            <div><h3>Start the mic automatically</h3><p>Begins cleaning your mic as soon as Clarus opens, without pressing Enable Clarus.</p></div>
+            <div class="choice" id="autorun-choice">
+              <button data-value="on">On</button>
+              <button data-value="off">Off</button>
+            </div>
+          </div>
+          <div class="setting">
+            <div><h3>Keep running in the tray</h3><p>Closing the window leaves Clarus working. Quit it from the tray icon.</p></div>
+            <div class="choice" id="tray-choice">
+              <button data-value="on">On</button>
+              <button data-value="off">Off</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-group" aria-labelledby="sg-keys">
+          <h2 id="sg-keys"><i data-icon="keyboard"></i>Shortcut</h2>
+          <div class="setting shortcut-setting">
+            <div><h3>Mute and unmute</h3><p>Press these keys anywhere, even in a game or Discord, to mute or unmute your mic.</p></div>
+            <div class="shortcut-control">
+              <button id="shortcut-record" class="shortcut-keys" title="Click, then press the keys you want"><span>Not set</span></button>
+              <button id="shortcut-clear" data-tr="Clear|shortcut">Clear</button>
+            </div>
+            <p class="shortcut-warn" id="shortcut-warn" role="status" hidden><i data-icon="triangle-warning"></i><span></span></p>
+          </div>
+          <div class="setting">
+            <div><h3>Play a sound</h3><p>A short low tone when the mic mutes and a higher one when it comes back on.</p></div>
+            <div class="choice" id="mutesound-choice">
+              <button data-value="on">On</button>
+              <button data-value="off">Off</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-group" aria-labelledby="sg-rec">
+          <h2 id="sg-rec"><i data-icon="record-vinyl"></i>Recording</h2>
+          <div class="setting">
+            <div><h3>Record the raw mic too</h3><p>Record also saves the untouched mic as a second file ending in "raw", to compare before and after.</p></div>
+            <div class="choice" id="rawrec-choice">
+              <button data-value="on">On</button>
+              <button data-value="off">Off</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-group" id="rename-group" aria-labelledby="sg-mic">
+          <h2 id="sg-mic"><i data-icon="microphone-alt"></i>Virtual mic</h2>
+          <div class="setting" id="rename-setting">
+            <div><h3 id="rename-title">Clarus Mic</h3><p id="rename-text"></p></div>
+            <div class="setting-buttons">
+              <button class="ghost" id="cable-install" hidden>Install VB-CABLE</button>
+              <button class="ghost" id="cable-get" hidden>Get VB-CABLE</button>
+              <button class="ghost" id="rename-off" hidden>Restore Windows names</button>
+            </div>
+          </div>
+          <p class="attribution cable-credit">Virtual mic powered by VB-CABLE, a donationware by VB-Audio. All participations are welcome: <button class="text-link" data-link="vbcable">www.vb-cable.com</button></p>
+        </section>
+
+        <section class="settings-group" aria-labelledby="sg-reset">
+          <h2 id="sg-reset"><i data-icon="undo"></i>Reset</h2>
+          <div class="setting">
+            <div><h3>Sound settings</h3><p>Put every sound control back to its default.</p></div>
+            <button id="reset">Reset sound settings</button>
+          </div>
+          <div class="setting">
+            <div><h3>Log file</h3><p>What the audio engine and the AI helpers did, with any errors. Useful if Clarus stops or freezes.</p></div>
+            <button id="open-logs" class="ghost">Open log folder</button>
+          </div>
+        </section>
+
+        <section class="settings-group updates" id="updates-group" aria-labelledby="sg-updates">
+          <h2 id="sg-updates"><i data-icon="cloud-download-alt"></i>Updates</h2>
+          <div class="update-card" id="update-card" data-status="idle">
+            <span class="update-icon" id="update-icon" aria-hidden="true"></span>
+            <div class="update-words">
+              <h3 id="update-title">Clarus</h3>
+              <p id="update-text" role="status"></p>
+              <div class="update-progress" id="update-progress" hidden>
+                <div class="update-bar"><i id="update-bar"></i></div>
+                <span id="update-amount"></span>
+              </div>
+            </div>
+            <div class="update-actions">
+              <button id="update-check" class="ghost"><i data-icon="refresh"></i><span>Check for updates</span></button>
+              <button id="update-now" class="primary" hidden><i data-icon="rotate-right"></i><span>Update now</span></button>
+            </div>
+          </div>
+          <div class="update-confirm" id="update-confirm" role="alertdialog" aria-labelledby="update-confirm-title" aria-describedby="update-confirm-text" hidden>
+            <i data-icon="triangle-warning"></i>
+            <div>
+              <h3 id="update-confirm-title">Restart Clarus now?</h3>
+              <p id="update-confirm-text">Your mic and the sound Clarus moves stop for a few seconds while Clarus updates, then it opens again with your settings. If you're in a game or a call, you can do this later.</p>
+              <div class="update-confirm-actions">
+                <button id="update-later">Not now</button>
+                <button id="update-go" class="primary"><i data-icon="rotate-right"></i><span>Restart and update</span></button>
+              </div>
+            </div>
+          </div>
+          <details class="update-notes" id="update-notes" hidden>
+            <summary><span id="update-notes-title">What's new</span><i data-icon="angle-small-down"></i></summary>
+            <div class="update-notes-text" id="update-notes-text" translate="no"></div>
+          </details>
+          <div class="setting">
+            <div><h3>Check for updates automatically</h3><p>Looks for a new version when Clarus opens and every few hours, and downloads it quietly. Clarus never restarts by itself.</p></div>
+            <div class="choice" id="update-auto-choice">
+              <button data-value="on">On</button>
+              <button data-value="off">Off</button>
+            </div>
+          </div>
+          <div class="setting">
+            <div><h3>Install when I quit Clarus</h3><p>A downloaded update installs when you quit Clarus from the tray, so it never interrupts a game. Clarus doesn't open again on its own afterwards.</p></div>
+            <div class="choice" id="update-quit-choice">
+              <button data-value="on">On</button>
+              <button data-value="off">Off</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-group about" aria-labelledby="sg-about">
+          <h2 id="sg-about"><i data-icon="info"></i>About</h2>
+          <div class="about-app">
+            <span class="about-logo" id="about-logo"></span>
+            <div>
+              <h3>Clarus <span id="version"></span></h3>
+              <p>Open source under AGPL-3.0.</p>
+            </div>
+          </div>
+          <div class="credit">
+            <p class="credit-line">Crafted by <strong>Mohamed Rami</strong></p>
+            <div class="links">
+              <button class="link" data-link="instagram" title="Open Instagram in your browser">
+                <i data-icon="brand-instagram"></i><span>med.rami.dev</span><i data-icon="arrow-up-right-from-square" class="ext"></i>
+              </button>
+              <button class="link" data-link="github" title="Open GitHub in your browser">
+                <i data-icon="brand-github"></i><span>med-rami-dev</span><i data-icon="arrow-up-right-from-square" class="ext"></i>
+              </button>
+            </div>
+          </div>
+          <p class="attribution">Check out <button class="text-link" data-link="credits">Credits and licences</button></p>
+        </section>
+
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <footer class="dock">
+    <dl class="dock-status">
+      <div class="stat-engine"><dt>Engine</dt><dd id="status" class="status">Starting</dd></div>
+      <div><dt>Latency</dt><dd id="latency">–</dd></div>
+      <div><dt>Sample rate</dt><dd id="rate">–</dd></div>
+    </dl>
+    <section class="scope" aria-label="Live spectrum">
+      <canvas id="spectrum"></canvas>
+      <div class="scope-key">
+        <span class="key-raw">Raw mic</span>
+        <span class="key-clean">Cleaned</span>
+      </div>
+    </section>
+    <div class="actions">
+      <button id="scope-toggle" class="tool" title="Hide the spectrum" aria-label="Show or hide the spectrum" aria-pressed="true">
+        <i data-icon="wave-sine"></i>
+      </button>
+      <button id="mute" disabled>
+        <i data-icon="microphone-slash"></i>
+        <span>Mute</span>
+      </button>
+      <button id="record" disabled>
+        <i data-icon="dot-circle"></i>
+        <span>Record</span>
+      </button>
+      <button id="power" class="primary">
+        <span>Enable Clarus</span>
+      </button>
+    </div>
+  </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden>
+    <i data-icon="badge-check"></i><span id="toast-text"></span>
+  </div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="vendor/mp4-muxer.js"></script>
+  <script src="icons.js"></script>
+  <script src="logo.js"></script>
+  <script src="bridge.js"></script>
+  <script src="renderer.js"></script>
+  <script src="ai.js"></script>
+  <script src="aivoice.js"></script>
+  <script src="profiles.js"></script>
+</body>
+</html>

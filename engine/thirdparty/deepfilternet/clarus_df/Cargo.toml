@@ -1,0 +1,22 @@
+[package]
+name = "clarus_df"
+version = "0.5.6"
+edition = "2021"
+description = "Small C interface to DeepFilterNet for Clarus"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "clarus_df"
+crate-type = ["cdylib"]
+
+[dependencies]
+deep_filter = { path = "../deep_filter", default-features = false, features = ["tract"] }
+ndarray = "^0.15"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"
+strip = true

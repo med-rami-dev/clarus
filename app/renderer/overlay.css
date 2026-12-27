@@ -1,0 +1,50 @@
+/* The captions overlay (overlay.html) */
+@font-face { font-family: "Inter"; font-weight: 100 900; src: url("fonts/inter-cyrillic-wght-normal.woff2") format("woff2"); unicode-range: U+0, U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116; }
+@font-face { font-family: "Inter"; font-weight: 100 900; src: url("fonts/inter-greek-wght-normal.woff2") format("woff2"); unicode-range: U+0, U+20, U+A0, U+374-376, U+37A-37F, U+384-38A, U+38C, U+38E-3A1, U+3A3-3D7, U+3DC-3DD, U+3F0-3F6, U+3F9-3FA, U+3FC-3FF; }
+@font-face { font-family: "Inter"; font-weight: 100 900; src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0, U+20, U+A0, U+100-130, U+132-148, U+14A-151, U+154-1C3, U+1C5-254, U+256-27B, U+27E-284, U+286-290, U+292-2A4, U+2A6-2BA, U+2BC-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-301, U+303-304, U+308-309, U+323, U+1D00, U+1D0D, U+1D1B, U+1D43, U+1D47-1D49, U+1D4D, U+1D4F-1D50, U+1D52, U+1D56-1D58, U+1D5B, U+1D62-1D65, U+1D9C, U+1DA0, U+1DBB, U+1DBF, U+1E00-1E9B, U+1E9D-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20AF, U+20B1-20B5, U+20B8-20BA, U+20BC-20BF, U+2113, U+2C7C, U+2C7F, U+A7FF; }
+@font-face { font-family: "Inter"; font-weight: 100 900; src: url("fonts/inter-vietnamese-wght-normal.woff2") format("woff2"); unicode-range: U+0, U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Inter"; font-weight: 100 900; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF; }
+/* Arabic letters, in every language of the page */
+@font-face { font-family: "Rubik"; font-weight: 400; src: url("fonts/rubik-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Rubik"; font-weight: 400; src: url("fonts/rubik-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Rubik"; font-weight: 400; src: url("fonts/rubik-arabic-400-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Rubik"; font-weight: 500; src: url("fonts/rubik-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Rubik"; font-weight: 500; src: url("fonts/rubik-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Rubik"; font-weight: 500; src: url("fonts/rubik-arabic-500-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Rubik"; font-weight: 600; src: url("fonts/rubik-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Rubik"; font-weight: 600; src: url("fonts/rubik-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Rubik"; font-weight: 600; src: url("fonts/rubik-arabic-600-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body {
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px;
+  padding: 10px; box-sizing: border-box; user-select: none; cursor: default;
+  font-family: "Inter", Rubik, "Segoe UI", "Noto Sans Arabic", system-ui, sans-serif;
+  --size: 24px;
+}
+body.size-s { --size: 18px; }
+body.size-l { --size: 32px; }
+.line {
+  max-width: 100%; padding: 4px 12px; border-radius: 10px; text-align: center;
+  color: #fff; font-size: var(--size); font-weight: 600; line-height: 1.25;
+  text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 4px #000, 0 0 1px #000;
+  transition: opacity 600ms ease, transform 250ms ease;
+  animation: in 220ms ease-out;
+  unicode-bidi: plaintext;
+}
+body.bg-dim .line { background: rgba(0, 0, 0, 0.45); text-shadow: 0 1px 2px #000; }
+body.bg-solid .line { background: rgba(10, 10, 12, 0.85); text-shadow: none; }
+.line.old { opacity: 0.75; }
+.line.live { opacity: 0.82; font-style: italic; }
+.line.live.old { opacity: 0.65; }
+.line.gone { opacity: 0; }
+.lang { display: inline-block; margin-inline-end: 8px; padding: 0 6px; border-radius: 6px; font-size: calc(var(--size) * 0.5); vertical-align: middle;
+        background: rgba(247, 120, 47, 0.9); color: #fff; text-shadow: none; font-weight: 600; letter-spacing: 0.04em; }
+.orig { display: block; margin-top: 2px; font-size: calc(var(--size) * 0.62); font-weight: 500; opacity: 0.85; }
+@keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Arrange: drag the box where you want the captions */
+body.arrange { outline: 2px dashed rgba(247, 120, 47, 0.95); outline-offset: -2px; background: rgba(0, 0, 0, 0.35); cursor: move; border-radius: 12px; }
+.hint { display: none; position: absolute; top: 8px; left: 0; right: 0; text-align: center; color: #fff; font-size: 13px; text-shadow: 0 1px 2px #000; }
+body.arrange .hint { display: block; }
+/* Arabic and Persian are set in Rubik */
+:is([lang="ar"], [lang="fa"]) body, :is([lang="ar"], [lang="fa"]) body * { font-family: Rubik, "Segoe UI", system-ui, sans-serif !important; }

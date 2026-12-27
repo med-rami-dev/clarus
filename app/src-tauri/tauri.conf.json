@@ -1,0 +1,64 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Clarus",
+  "mainBinaryName": "clarus",
+  "version": "1.0.1",
+  "identifier": "org.clarus.app",
+  "build": {
+    "frontendDist": "../renderer",
+    "beforeBuildCommand": "npm run copy-engine"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self'; media-src 'self' blob:",
+      "freezePrototype": false
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "Mohamed Rami",
+    "copyright": "Copyright (C) 2026 Mohamed Rami",
+    "shortDescription": "Clarus",
+    "createUpdaterArtifacts": true,
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "resources": {
+      "../engine-bin/": "engine-bin/",
+      "vbcable/": "vbcable/"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "./windows/hooks.nsh",
+        "startMenuFolder": ""
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEU0RDZDMTg1QUM3N0VGQjgKUldTNDczZXNoY0hXNUg4b1Q2Y1RXWjNnd2dFSUxPTWRvb2I1V2tNTTdpSzAzemFUM2Z1SXhYSkEK",
+      "endpoints": [
+        "https://github.com/med-rami-dev/clarus-releases/releases/latest/download/clarus-feed.json"
+      ],
+      "windows": {
+        "installMode": "quiet"
+      }
+    }
+  }
+}

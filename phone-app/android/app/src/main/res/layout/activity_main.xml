@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:id="@+id/page"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="16dp">
+
+        <!-- Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:src="@mipmap/ic_launcher"
+                android:contentDescription="@null" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Clarus Mic"
+                    android:textColor="@color/text"
+                    android:textSize="22sp"
+                    android:fontFamily="sans-serif-medium" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Your phone as the mic of your PC"
+                    android:textColor="@color/muted"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- The big button and what is happening -->
+        <LinearLayout
+            style="@style/Card"
+            android:layout_marginTop="18dp"
+            android:gravity="center_horizontal"
+            android:paddingTop="22dp"
+            android:paddingBottom="20dp">
+
+            <dev.medrami.clarusmic.MicButton
+                android:id="@+id/mic"
+                android:layout_width="168dp"
+                android:layout_height="168dp"
+                android:contentDescription="Connect" />
+
+            <TextView
+                android:id="@+id/status_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="Ready"
+                android:textColor="@color/text"
+                android:textSize="18sp"
+                android:fontFamily="sans-serif-medium" />
+
+            <TextView
+                android:id="@+id/status_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="Tap the mic to connect to Clarus on your PC."
+                android:textColor="@color/muted"
+                android:textSize="13.5sp" />
+
+            <TextView
+                android:id="@+id/mute"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_button"
+                android:drawableStart="@drawable/ic_mic_off"
+                android:drawablePadding="8dp"
+                android:drawableTint="@color/text"
+                android:gravity="center"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:text="Mute"
+                android:textColor="@color/text"
+                android:textSize="14sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Wi-Fi or USB -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_segment"
+            android:orientation="horizontal"
+            android:padding="3dp">
+
+            <LinearLayout
+                android:id="@+id/mode_wifi"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/mode_wifi_icon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_wifi"
+                    android:contentDescription="@null" />
+
+                <TextView
+                    android:id="@+id/mode_wifi_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="Wi-Fi"
+                    android:textSize="15sp"
+                    android:fontFamily="sans-serif-medium" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/mode_usb"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/mode_usb_icon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_usb"
+                    android:contentDescription="@null" />
+
+                <TextView
+                    android:id="@+id/mode_usb_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="USB cable"
+                    android:textSize="15sp"
+                    android:fontFamily="sans-serif-medium" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Wi-Fi: which PC, and its code -->
+        <LinearLayout
+            android:id="@+id/wifi_panel"
+            style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="Your PC" />
+
+            <LinearLayout
+                android:id="@+id/scan"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_button_accent"
+                android:contentDescription="Scan QR code"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_qr"
+                    android:tint="#16120F" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="Scan QR code"
+                    android:textColor="#16120F"
+                    android:textSize="15sp"
+                    android:fontFamily="sans-serif-medium" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Body"
+                android:layout_marginTop="8dp"
+                android:text="Scan the code on the Phone mic page of Clarus to connect in one step."
+                android:textSize="12.5sp" />
+
+            <TextView
+                android:id="@+id/search_note"
+                style="@style/Body"
+                android:layout_marginTop="14dp"
+                android:text="Looking for Clarus on this Wi-Fi…" />
+
+            <LinearLayout
+                android:id="@+id/pc_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                style="@style/Body"
+                android:layout_marginTop="14dp"
+                android:text="Or type the address shown in Clarus" />
+
+            <EditText
+                android:id="@+id/host"
+                style="@style/Field"
+                android:layout_marginTop="6dp"
+                android:hint="192.168.1.20"
+                android:importantForAutofill="no"
+                android:inputType="textUri" />
+
+            <TextView
+                style="@style/Body"
+                android:layout_marginTop="14dp"
+                android:text="Code shown in Clarus, on the Phone mic page" />
+
+            <EditText
+                android:id="@+id/code"
+                style="@style/Field"
+                android:layout_height="56dp"
+                android:layout_marginTop="6dp"
+                android:fontFamily="monospace"
+                android:hint="0000"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:letterSpacing="0.3"
+                android:maxLength="4"
+                android:textSize="24sp" />
+        </LinearLayout>
+
+        <!-- USB: how to set it up -->
+        <LinearLayout
+            android:id="@+id/usb_panel"
+            style="@style/Card"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="Connect by USB cable" />
+
+            <TextView
+                style="@style/Body"
+                android:layout_marginTop="8dp"
+                android:text="1. Turn on USB debugging once: Settings › About phone › tap Build number 7 times, then Settings › System › Developer options › USB debugging.\n\n2. Plug the phone into your PC and tap Allow if the phone asks.\n\n3. In Clarus on the PC, open the Phone mic page and turn on Let my phone connect. It says Ready when it sees your phone.\n\n4. Tap the mic above." />
+
+            <TextView
+                style="@style/Body"
+                android:layout_marginTop="10dp"
+                android:text="USB has the least delay and keeps working when the Wi-Fi is busy."
+                android:textSize="12.5sp" />
+        </LinearLayout>
+
+        <!-- Options -->
+        <LinearLayout style="@style/Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/CardTitle"
+                        android:text="Phone's own cleanup" />
+
+                    <TextView
+                        style="@style/Body"
+                        android:layout_marginTop="4dp"
+                        android:text="Lets the phone also reduce noise and echo, like on a call. Leave it off to let Clarus do the cleaning, which usually sounds better."
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/phone_clean"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="16dp" />
+
+        <TextView
+            android:id="@+id/credit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="Crafted by Mohamed Rami"
+            android:textColor="@color/muted"
+            android:textSize="12.5sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/privacy"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:padding="10dp"
+                android:text="Privacy policy"
+                android:textColor="@color/muted"
+                android:textSize="12.5sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="·"
+                android:textColor="@color/muted"
+                android:textSize="12.5sp" />
+
+            <TextView
+                android:id="@+id/terms"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:padding="10dp"
+                android:text="Terms of service"
+                android:textColor="@color/muted"
+                android:textSize="12.5sp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

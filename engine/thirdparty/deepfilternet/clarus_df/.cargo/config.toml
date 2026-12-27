@@ -1,0 +1,8 @@
+[target.x86_64-pc-windows-gnu]
+linker = "x86_64-w64-mingw32-gcc"
+rustflags = ["-C", "target-feature=+crt-static"]
+
+# Native Windows build (Visual Studio's compiler), used by build-windows.ps1,
+# build-installer.ps1 and the GitHub workflow. Static runtime, like the engine.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
