@@ -93,6 +93,10 @@ The AI features, which need more power, are off until you turn them on.
 | **[Private](https://clarusmic.com/#why)** | Your voice is processed on your own PC and is never sent to a server |
 | **20 languages** | The Clarus window speaks yours |
 
+**Want to see everything?** Visit the website for all the features, pictures and sound examples.
+
+<a href="https://clarusmic.com/#features"><img src="docs/img/button-features.svg" height="52" alt="See all features on clarusmic.com"></a>
+
 <br>
 
 ## Ready to sound better?
