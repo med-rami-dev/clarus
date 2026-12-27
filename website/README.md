@@ -44,8 +44,8 @@ by itself. `.assetsignore` lists the files that stay off the site.
    expected, because the domain points at Cloudflare.
 5. Put https://clarusmic.com/privacy in Google Play as the privacy policy.
 
-**Leave GitHub Pages switched on in `clarus-releases`.** Copies of Clarus already installed open the credits page
-at the old address, and would get a 404 without it.
+**Leave GitHub Pages switched on in `clarus-releases`.** Copies of Clarus
+already installed open the credits page at the old address, and would get a 404 without it.
 
 Cloudflare serves `privacy.html` at `/privacy`, and so on; addresses with `.html` redirect.
 
