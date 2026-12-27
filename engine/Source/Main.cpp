@@ -28,6 +28,7 @@
 #include "TrackMix.h"
 #include "AppRouter.h"
 #include "CableNames.h"
+#include "DefaultMic.h"
 #include "PhoneMic.h"
 #include "AiLink.h"
 #include "RoomCheck.h"
@@ -370,6 +371,15 @@ public:
         else if (cmd == "note.stop")    stopNote();
         else if (cmd == "roomcheck.start") startRoomCheck (msg.hasProperty ("seconds") ? (double) msg["seconds"] : 8.0);
         else if (cmd == "roomcheck.cancel") roomCheck.cancel();
+        else if (cmd == "mic.default")
+        {
+            // The virtual mic as the Windows default mic, or the old default back
+            const bool on = (bool) msg["on"];
+            auto e = makeEvent ("defaultMic");
+            e.getDynamicObject()->setProperty ("on", on);
+            e.getDynamicObject()->setProperty ("ok", on ? defaultMic.use() : defaultMic.restore());
+            emit (e);
+        }
         else if (cmd == "testOutput")   testOutput (msg["output"].toString());
         else if (cmd == "outputs.reset")
         {
@@ -1550,6 +1560,7 @@ private:
     clarus::SoundPlayer player;
     clarus::AppMixer apps;
     clarus::AppRouter router;               // each program's own volume and output in Windows
+    clarus::DefaultMic defaultMic { std::make_unique<clarus::WindowsMicSystem>(), clarus::DefaultMic::journalFile() };   // puts the old default back when it goes
     Array<clarus::AppChoice> appChoices;
     std::array<clarus::RouteState, clarus::numAppTracks> routeStates {};
     std::array<clarus::OutputCheck, clarus::numAppTracks> outputChecks {};

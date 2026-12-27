@@ -150,6 +150,11 @@ body:not(.show-settings) .nav button.selected svg { color: var(--accent); }
 .side-foot .tool:hover:not(:disabled) { background: var(--field-hover); }
 .show-settings #open-settings { color: var(--accent); }
 
+/* which mic to pick in Discord or a game */
+.use-mic { flex: 1 1 100%; min-width: 0; padding: 10px 12px; border-radius: var(--r-inner); background: var(--field); font-size: 12px; line-height: 1.4; color: var(--muted); }
+.use-mic strong { display: block; margin-top: 3px; font-size: 13.5px; color: var(--text); overflow-wrap: anywhere; user-select: text; }
+.use-mic[hidden], body.compact .use-mic { display: none; }
+
 .status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--muted); }
 .status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
 .status.live { color: var(--text); }

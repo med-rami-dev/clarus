@@ -506,6 +506,39 @@ fn create_window(app: &AppHandle, visible: bool, accent: &str) -> tauri::Result<
     Ok(())
 }
 
+/// Windows is shutting down or signing out: there is no normal quit then, so the engine
+/// is asked to stop here. It puts the default mic and every program's sound back.
+#[cfg(windows)]
+unsafe extern "system" fn on_session_end(
+    hwnd: windows_sys::Win32::Foundation::HWND,
+    msg: u32,
+    wparam: usize,
+    lparam: isize,
+    _id: usize,
+    app: usize,
+) -> isize {
+    use windows_sys::Win32::UI::WindowsAndMessaging::WM_ENDSESSION;
+    if msg == WM_ENDSESSION && wparam != 0 {
+        let app = &*(app as *const AppHandle);
+        if let Some(state) = app.try_state::<AppState>() {
+            if !state.quitting.swap(true, Ordering::SeqCst) {
+                state.engine.stop(3000);
+            }
+        }
+    }
+    windows_sys::Win32::UI::Shell::DefSubclassProc(hwnd, msg, wparam, lparam)
+}
+
+#[cfg(windows)]
+fn watch_session_end(app: &AppHandle) {
+    let Some(hwnd) = app.get_webview_window("main").and_then(|w| w.hwnd().ok()) else { return };
+    // kept for as long as Clarus runs, like the window
+    let data = Box::into_raw(Box::new(app.clone())) as usize;
+    unsafe {
+        windows_sys::Win32::UI::Shell::SetWindowSubclass(hwnd.0 as _, Some(on_session_end), 1, data);
+    }
+}
+
 /// The same ID as the installer's shortcuts, so the taskbar and Windows settings
 /// group Clarus under its own name.
 #[cfg(windows)]
@@ -615,6 +648,8 @@ fn main() {
             models::set_bundled_ai_vulkan(engine::resource(&handle, &["engine-bin"]));
             startup::apply_default(); // before the window asks whether it is on
             create_window(&handle, !launched_at_login, &accent)?;
+            #[cfg(windows)]
+            watch_session_end(&handle);
             tray::create(&handle);
             Ok(())
         })

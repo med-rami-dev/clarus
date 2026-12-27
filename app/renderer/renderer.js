@@ -274,8 +274,7 @@ const openedAt = Date.now();
 const state = {
   params: { ...DEFAULTS },
   input: '',
-  output: '',
-  outputPicked: false,     // true once you choose the Output yourself (None included)
+  output: '',              // where your voice goes: the virtual mic, picked by Clarus (showDevices)
   profile: '',             // the voice profile picked last (profiles.js)
   profiles: [],            // your own voice profiles: [{ id, name, values, aiVoice }]
   eqPresets: [],           // your own Equalizer presets: [{ id, name, values }]
@@ -288,6 +287,7 @@ const state = {
   compact: false,
   showScope: true,
   gotDevices: false,
+  micForAll: true,         // the virtual mic is the Windows default mic while Clarus is on
   recordRaw: false,        // Record also saves the untouched mic
   autoRun: true,           // start the mic as soon as the app opens
   autoRunDone: false,
@@ -340,7 +340,6 @@ function save() {
       voiceRiskRead: state.voiceRiskRead,
       input: state.input,
       output: state.output,
-      outputPicked: state.outputPicked,
       language: state.language,
       theme: state.theme,
       accent: state.accent,
@@ -356,6 +355,7 @@ function save() {
       cableNames: state.cableNames,
       renameDeclined: state.renameDeclined,
       autoRun: state.autoRun,
+      micForAll: state.micForAll,
       recordRaw: state.recordRaw,
       keepInTray: state.keepInTray,
       shortcut: state.shortcut,
@@ -546,6 +546,7 @@ function showQualityNote() {
 }
 
 function showMonitor() {
+  showHeadset();
   const list = $('monitor-list');
   if (!list) return;
   const names = monitorChoices();
@@ -1104,6 +1105,27 @@ function pickMonitorDevice(device) {
   showMixer();
 }
 
+// How loud your voice is in the headset: silent unless Hear myself is on
+function headsetLevel(db) {
+  const playing = currentMonitorOutputs();
+  return playing.length ? db + Math.max(...playing.map((d) => d.gain)) : -100;
+}
+
+// The headset list at the top: the same choice as Hear myself on the mic strip
+function showHeadset() {
+  if (!state.gotDevices) return;
+  const chosen = Object.keys(state.monitorDevices).filter((n) => state.monitorDevices[n].enabled);
+  const several = chosen.length > 1 ? ['*', `${chosen.length} outputs`] : null;
+  const current = several ? '*' : chosen[0] || defaultListenDevice();
+  fillOutputs($('headset'), current, several, current ? null : 'No headphones or speakers found.');
+
+  const on = state.running && !!state.params['ui.monitor'];
+  const failed = on && ((state.monitorState && state.monitorState.devices) || []).find((d) => d.reason === 'failed');
+  $('src-out').className = `device source ${failed ? 'warn' : on ? 'good' : 'idle'}`;
+  $('src-out').title = failed ? `Could not play on ${failed.name}.` : HEADSET_TITLE;
+  if (!on) setMeter('meter-out', -100);
+}
+
 function defaultListenDevice() {
   const names = monitorChoices();
   return names.includes(state.devices.defaultOutput) ? state.devices.defaultOutput : names[0] || '';
@@ -1464,9 +1486,11 @@ const MIXER_TOUR = [
 
 const EFFECTS_TOUR = [
   {
-    title: 'Mic and output',
-    text: ['The first list is the mic you speak into. The second is where your cleaned voice goes.',
-      'For Discord or a game, send it to Clarus Mic here, then pick Clarus Mic as the microphone in that app.'],
+    title: 'Mic and headset',
+    get text() {
+      const voice = outputStatus().text.replace(/&/g, '&amp;').replace(/</g, '&lt;');   // which mic to pick in Discord or a game
+      return ['The first list is the mic you speak into. The second is the headset or speakers you hear yourself on.', voice].filter(Boolean);
+    },
     at: () => [$('src-in'), $('src-out')],
   },
   {
@@ -3038,7 +3062,6 @@ const clarusMicLabel = () => {
   const win = virtualMicName();
   return /^clarus mic$/i.test(win) ? 'Clarus Mic' : `Clarus Mic (${win})`;
 };
-const friendlyName = (name) => (isCable(name) ? clarusMicLabel() : name);
 
 /** The name games and Discord show for the virtual mic right now. */
 function virtualMicName() {
@@ -3051,18 +3074,12 @@ const cableRenamed = () => /^clarus/i.test(virtualMicName());
 // feeds them, and stay silent when that program is closed.
 const isVirtualInput = (name) => /voicemeeter|cable output|vb-audio|virtual|stereo mix|steam streaming|sonar/i.test(name);
 
-function fillSelect(select, names, current, emptyLabel) {
-  select.textContent = '';
-  if (emptyLabel !== null) select.append(new Option(emptyLabel, ''));
-  for (const name of names) select.append(new Option(friendlyName(name), name));
-  select.value = names.includes(current) ? current : '';
-}
-
-// Real microphones first, virtual devices in their own group underneath
+// Real microphones first, virtual devices in their own group underneath. The Clarus mic
+// is left out: it carries what Clarus sends, so it is never the mic you speak into.
 function fillInputs(select, names, current) {
   select.textContent = '';
   if (!names.length) select.append(new Option('No microphone found', ''));
-  const virtual = names.filter(isVirtualInput);
+  const virtual = names.filter((n) => isVirtualInput(n) && (!isCableMic(n) || n === current));
   for (const name of names.filter((n) => !isVirtualInput(n))) select.append(new Option(name, name));
   if (virtual.length) {
     const group = document.createElement('optgroup');
@@ -3084,22 +3101,26 @@ function showDevices() {
   if (state.gotDevices) {
     if (!inputs.includes(state.input) && state.input !== PHONE_INPUT) state.input = inputs.find((n) => !isVirtualInput(n)) || inputs[0] || '';
     const before = state.output;
-    if (!outputs.includes(state.output)) {
-      // A renamed virtual mic is still the same device: keep it selected
-      state.output = isCable(state.output) ? (findCable(outputs) || '') : '';
+    // Older versions could send your voice straight to the headset. It is the headset
+    // now, with Hear myself on, so you still hear the same thing.
+    if (outputs.includes(state.output) && !isCable(state.output) && !isVirtualInput(state.output)) {
+      const headset = state.output;
+      state.output = '';
+      if (!currentMonitorOutputs().length) {
+        state.monitorDevices[headset] = { enabled: true, gain: 0 };
+        state.params['ui.monitor'] = true;
+        pickMonitorDevice(headset);
+      }
     }
-    // The Clarus virtual mic is the default Output until you pick one yourself,
-    // including when VB-Cable is installed while Clarus is open.
-    if (!state.output && !state.outputPicked) state.output = findCable(outputs) || '';
+    // Your voice always goes to the virtual mic, also when it was renamed or installed
+    // while Clarus is open. Another virtual device saved by an older version stays.
+    if (!outputs.includes(state.output)) state.output = findCable(outputs) || '';
     if (state.output !== before) {
       save();
       if (state.running && state.output) { state.reopen = true; api.send({ cmd: 'close' }); }
     }
   }
   fillInputs($('input'), inputs, state.input);
-  // One virtual mic in the list, even when Windows shows VB-Cable twice
-  const cable = isCable(state.output) ? state.output : findCable(outputs);
-  fillSelect($('output'), outputs.filter((n) => !isCable(n) || n === cable), state.output, 'None (meters and recording only)');
   $('power').disabled = !state.input;
   showPath();
   showMonitor();
@@ -3166,9 +3187,7 @@ function outputStatus() {
   if (!state.output) {
     return {
       tone: 'warn',
-      text: cable
-        ? 'No output chosen, so games and Discord cannot hear you.'
-        : 'No output chosen, so games and Discord cannot hear you. The virtual mic needs VB-CABLE: install it from VB-Audio, then restart the PC.',
+      text: 'VB-CABLE isn\'t installed, so there is no virtual mic yet. Get it from VB-Audio, install it, then restart Windows.',
       action,
     };
   }
@@ -3177,6 +3196,25 @@ function outputStatus() {
     text: `Playing through ${state.output}. Games and Discord only get your voice through the virtual mic.`,
     action,
   };
+}
+
+// ---- the Windows default mic -----------------------------------------------------------
+// While Clarus is on, the virtual mic is the Windows default mic, so apps set to Default
+// use it without any setup. With Clarus off it would be silent, so your own mic goes back
+// (the engine also does that when Clarus closes, see DefaultMic.h).
+const defaultMic = { asked: null, active: false, timer: null };
+
+function syncDefaultMic() {
+  clearTimeout(defaultMic.timer);
+  const wanted = () => state.micForAll && state.running && isCable(state.output);
+  const send = () => {
+    const on = wanted();
+    if (on === defaultMic.asked) return;
+    defaultMic.asked = on;
+    api.send({ cmd: 'mic.default', on });
+  };
+  // Changing a device stops and starts the mic: wait a moment before putting the old one back
+  if (wanted()) send(); else defaultMic.timer = setTimeout(send, 1500);
 }
 
 // ---- virtual mic name -----------------------------------------------------------------
@@ -3273,11 +3311,11 @@ $('cable-install').addEventListener('click', async () => {
 });
 $('cable-get').addEventListener('click', () => api.openCablePage());
 
-// The status sits on each picker as a coloured dot, with the full sentence as its tooltip.
+// The mic's status sits on its picker as a coloured dot, with the full sentence as its tooltip.
 // The status box under the pickers only opens when something needs the user: a warning,
 // a problem, or a button such as Get VB-Cable.
 const MIC_TITLE = 'Microphone';
-const OUT_TITLE = 'Where the cleaned sound goes: headphones or a virtual cable';
+const HEADSET_TITLE = 'Where you hear your mic';
 
 function showPath() {
   const [micTone, micText] = micStatus();
@@ -3289,8 +3327,12 @@ function showPath() {
   const out = outputStatus();
   $('path-out').className = `path-row ${out.tone}`;
   $('path-out').querySelector('.path-text').textContent = out.text;
-  $('src-out').className = `device source ${out.tone}`;
-  $('src-out').title = out.text || OUT_TITLE;
+  // Always in sight in the sidebar: the mic to pick in Discord or a game
+  $('use-mic').hidden = !isCable(state.output);
+  $('use-mic-text').textContent = defaultMic.active
+    ? 'Apps use this mic by themselves. If one does not, pick it there:'
+    : 'In Discord or your game, pick this mic:';
+  $('use-mic-name').textContent = virtualMicName();
   const button = $('cable-action');
   button.hidden = !out.action;
   button.textContent = out.action ? out.action.label : '';
@@ -3307,7 +3349,6 @@ function showPath() {
 // Picks a device. While live, the engine is closed and opened again on the new one.
 function chooseDevice(kind, name) {
   state[kind] = name;
-  if (kind === 'output') state.outputPicked = true;
   save();
   if (state.running) {
     state.reopen = true;
@@ -3357,6 +3398,7 @@ function updateButtons() {
   $('mute').classList.toggle('active', state.muted);
   tellTray();
   showPath();
+  showHeadset();
   showMonitorNote();
   showMixer();
 }
@@ -3489,6 +3531,8 @@ api.onEvent((msg) => {
       $('status').textContent = 'Ready';
       aiEngineReady();
       sendPhoneSettings();
+      defaultMic.asked = null;   // a new engine: after a crash it still has your own mic to put back
+      syncDefaultMic();
       api.send({ cmd: 'listDevices' });
       api.send({ cmd: 'listApps' });
       break;
@@ -3540,6 +3584,7 @@ api.onEvent((msg) => {
 
     case 'monitor':
       state.monitorState = msg;
+      showHeadset();
       showMonitorNote();
       showMixer();
       break;
@@ -3569,7 +3614,13 @@ api.onEvent((msg) => {
       $('status').classList.add('live');
       showStats(msg.sampleRate, msg.phone ? null : msg.latencyMs);   // the phone's own delay is on the Phone mic page
       updateButtons();
+      syncDefaultMic();
       queueTone();
+      break;
+
+    case 'defaultMic':
+      defaultMic.active = msg.on && msg.ok;
+      showPath();
       break;
 
     case 'stopped':
@@ -3588,6 +3639,7 @@ api.onEvent((msg) => {
       clearMeters();
       state.phoneDelay = null;
       updateButtons();
+      syncDefaultMic();
       break;
 
     case 'meters':
@@ -3595,7 +3647,7 @@ api.onEvent((msg) => {
       setMeter('meter-in', msg.in);
       trackSignal(msg.in, msg.voice);
       updateLivePad(msg);
-      setMeter('meter-out', msg.out);
+      setMeter('meter-out', headsetLevel(msg.out));
       setReduction('gr', msg.gr);
       setReduction('gate', msg.gate || 0);
       showMixerMeters(msg);
@@ -3631,6 +3683,7 @@ api.onEvent((msg) => {
       state.running = false;
       state.recording = false;
       state.engineDown = !msg.restarting;
+      defaultMic.active = false;
       $('status').textContent = msg.restarting ? 'Engine stopped, restarting…' : 'Engine stopped. Press Enable Clarus to start it again.';
       $('status').classList.remove('live');
       clearMeters();
@@ -3665,6 +3718,7 @@ function applyAppearance() {
   const mark = (id, on) => { for (const b of $(id).children) b.classList.toggle('selected', (b.dataset.value === 'on') === on); };
   mark('autorun-choice', state.autoRun);
   mark('rawrec-choice', state.recordRaw);
+  mark('micall-choice', state.micForAll);
   mark('tray-choice', state.keepInTray);
   mark('mutesound-choice', state.muteSound);
   mark('startup-choice', state.startup.enabled);
@@ -3755,6 +3809,7 @@ const onOff = (id, apply) => $(id).addEventListener('click', (event) => {
 
 onOff('autorun-choice', (on) => { state.autoRun = on; });
 onOff('rawrec-choice', (on) => { state.recordRaw = on; });
+onOff('micall-choice', (on) => { state.micForAll = on; syncDefaultMic(); });
 onOff('tray-choice', (on) => { state.keepInTray = on; });
 onOff('mutesound-choice', (on) => { state.muteSound = on; if (on) openToneOutput(); else closeToneOutput(); });
 onOff('startup-choice', (on) => { state.startup.enabled = on; api.setStartup(on); });
@@ -3953,7 +4008,9 @@ $('input').addEventListener('change', (e) => {
   chooseDevice('input', e.target.value);
   showPhone();
 });
-$('output').addEventListener('change', (e) => chooseDevice('output', e.target.value));
+$('headset').addEventListener('change', (e) => {
+  if (e.target.value !== '*') pickMonitorDevice(e.target.value);   // '*' = several, saved by an older Clarus
+});
 
 // Same as Reset in the Windows Volume mixer: every program follows the Windows
 // output again. Every track goes back to Same as Windows first, or Clarus would
@@ -4246,7 +4303,6 @@ $('reset').addEventListener('click', () => {
   profilesLoad(saved);
   state.input = saved.input || '';
   state.output = saved.output || '';
-  state.outputPicked = saved.outputPicked === true;
   state.cableNames = saved.cableNames === 'original' ? 'original' : 'auto';
   state.renameDeclined = saved.renameDeclined === true;
   for (const [name, d] of Object.entries(saved.monitorDevices || {})) {
@@ -4263,6 +4319,7 @@ $('reset').addEventListener('click', () => {
   state.compact = saved.compact === true;
   state.showScope = saved.scope !== false;
   state.autoRun = saved.autoRun !== false;
+  state.micForAll = saved.micForAll !== false;
   state.recordRaw = saved.recordRaw === true;
   state.keepInTray = saved.keepInTray !== false;
   state.shortcut = typeof saved.shortcut === 'string' ? saved.shortcut : '';

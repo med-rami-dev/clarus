@@ -22,6 +22,10 @@
       </div>
     </nav>
     <div class="side-foot">
+      <div class="use-mic" id="use-mic" hidden>
+        <span id="use-mic-text">In Discord or your game, pick this mic:</span>
+        <strong id="use-mic-name" translate="no"></strong>
+      </div>
       <button id="update-pill" class="update-pill" title="An update is ready. Install it when it suits you." hidden>
         <i data-icon="rocket"></i><span>Update ready</span>
       </button>
@@ -44,10 +48,10 @@
       <i data-icon="angle-small-down" class="caret"></i>
       <div class="led mini" id="meter-in" aria-hidden="true"><div class="lit"></div><i class="peak"></i></div>
     </label>
-    <label class="device source" id="src-out" title="Where the cleaned sound goes: headphones or a virtual cable">
+    <label class="device source" id="src-out" title="Where you hear your mic">
       <i data-icon="headphones"></i>
       <i class="badge" aria-hidden="true"></i>
-      <select id="output" aria-label="Output"></select>
+      <select id="headset" aria-label="Where you hear your mic"></select>
       <span id="meter-out-value" class="device-db" title="Output level in dB">–</span>
       <i data-icon="angle-small-down" class="caret"></i>
       <div class="led mini" id="meter-out" aria-hidden="true"><div class="lit"></div><i class="peak"></i></div>
@@ -68,7 +72,7 @@
     </div>
     <div class="path-row" id="path-out">
       <i class="dot"></i>
-      <span class="path-what">Output</span>
+      <span class="path-what">Virtual mic</span>
       <span class="path-text"></span>
       <button id="cable-action" hidden></button>
     </div>
@@ -447,6 +451,13 @@
               <button class="ghost" id="cable-install" hidden>Install VB-CABLE</button>
               <button class="ghost" id="cable-get" hidden>Get VB-CABLE</button>
               <button class="ghost" id="rename-off" hidden>Restore Windows names</button>
+            </div>
+          </div>
+          <div class="setting">
+            <div><h3>Use it in all apps</h3><p>While Clarus is on, this is the Windows default mic, so apps set to Default use it. Your own mic is put back when you turn Clarus off or close it.</p></div>
+            <div class="choice" id="micall-choice">
+              <button data-value="on">On</button>
+              <button data-value="off">Off</button>
             </div>
           </div>
           <p class="attribution cable-credit">Virtual mic powered by VB-CABLE, a donationware by VB-Audio. All participations are welcome: <button class="text-link" data-link="vbcable">www.vb-cable.com</button></p>

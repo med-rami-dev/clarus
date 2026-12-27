@@ -42,7 +42,7 @@ Plus a five-track mixer (your mic and four tracks for programs, see below),
 a Phone mic page that turns an Android phone or an iPhone into the mic over Wi-Fi or USB, a
 live spectrum that shows the raw mic against the cleaned result (the wave
 button in the bottom bar hides it), In and Out level meters built into the mic
-and output pickers, mute (also from a keyboard shortcut you choose), and recording the
+and headset pickers, mute (also from a keyboard shortcut you choose), and recording the
 cleaned sound to a WAV file.
 
 The window has a full view and a compact view (a narrow strip to keep beside a
@@ -64,7 +64,7 @@ walks you through it:
 1. If VB-Cable is missing, the Clarus installer offers to install it. You can also
    do it later from Settings > Virtual mic, or get it from VB-Audio's page.
    See [VB-CABLE](#vb-cable-the-virtual-mic) below.
-2. Click "Use virtual mic", or pick "Clarus virtual mic" as the Output.
+2. Clarus sends your voice to the virtual mic by itself. There is nothing to pick.
 3. The first time Clarus sees VB-Cable, it renames its two devices to
    "Clarus Mic" and "Clarus Send" (instead of "CABLE Output" and
    "CABLE Input"). Windows asks for permission once. Only the name changes,
@@ -74,11 +74,17 @@ walks you through it:
    "(VB-Audio Virtual Cable)" after the name.
 4. In Discord, OBS or your game, choose "Clarus Mic" as the microphone.
 
-Clarus picks the virtual mic as its **Output** by itself, until you choose
-another Output (or None) yourself.
+While Clarus is on, the virtual mic is also the Windows default mic, so apps whose
+microphone is set to Default use it without any setup. Your own mic becomes the
+default again when you turn Clarus off or close it (after a crash, the next time it
+starts). Apps with a specific mic chosen keep it: pick the virtual mic there.
+Settings > Virtual mic > Use it in all apps switches this off. Windows has no official
+way to change the default mic, so this uses an undocumented one (`engine/Source/DefaultMic.h`).
 
-To hear yourself, open **Mixer** and switch on **Hear myself** on the Mic strip,
-then pick your headset or speakers. Speakers that the mic can hear may cause
+The two lists at the top are your mic and your headset (or speakers).
+
+To hear yourself, pick your headset at the top, then open **Mixer** and switch on
+**Hear myself** on the Mic strip. Speakers that the mic can hear may cause
 an echo, so keep them low.
 
 ## Tuning tips
