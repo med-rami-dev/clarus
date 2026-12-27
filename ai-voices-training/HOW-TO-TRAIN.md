@@ -61,7 +61,7 @@ the `.pth` and its `.index` together. Then set the Key yourself (+12 when a man 
 
 **For everyone, as Clarus's real voices** (Woman, Goth Mommy, Grandma, Man and Grandpa):
 
-1. On GitHub, open `med-rami-dev/clarus-releases` > Releases > Draft a new release.
+1. On GitHub, open `med-rami-dev/clarus` > Releases > Draft a new release.
 2. Tag: **`ai-voices`** (exactly this). Title: `Clarus AI voices`.
 3. Drag in every file from `out`: all the `.pth` and `.index` files and `voices.json`.
 4. **Untick "Set as the latest release"**, then publish it (not as a draft or pre-release).

@@ -1,5 +1,5 @@
 # Builds a signed Clarus release on your own PC and gets it ready for
-# clarus-releases, so installed copies of Clarus can update to it. Use this
+# GitHub, so installed copies of Clarus can update to it. Use this
 # instead of the GitHub workflow (it needs no GitHub Actions).
 #
 # Run from the project folder:
@@ -18,6 +18,8 @@
 #      the installer, its .sig, clarus-feed.json and, if the Vulkan SDK is
 #      installed, clarus-ai-vulkan-win-x64.zip.
 #   5. Publishes the release with gh if you say yes, or tells you how to upload it.
+#   6. Puts clarus-feed.json in the old clarus-releases repo too: Clarus 1.0.0 and
+#      1.0.1 only look for updates there.
 param(
     [string]$Notes = "",
     [string]$KeyFile = "$env:USERPROFILE\.tauri\clarus.key",
@@ -39,6 +41,7 @@ if ($cargoVersion -ne $version -or $pkgVersion -ne $version) {
 $repoMatch = Select-String -Path (Join-Path $root "app\src-tauri\src\models.rs") -Pattern 'pub const RELEASES_REPO: &str = "([^"]+)";' | Select-Object -First 1
 if (-not $repoMatch) { throw "RELEASES_REPO not found in app\src-tauri\src\models.rs" }
 $repo = $repoMatch.Matches[0].Groups[1].Value
+$oldRepo = "med-rami-dev/clarus-releases"   # where Clarus 1.0.0 and 1.0.1 look for updates
 $tag = "v$version"
 Write-Host "Building Clarus $version for $repo (release $tag)" -ForegroundColor Cyan
 
@@ -123,6 +126,8 @@ function Show-WebSteps {
     Write-Host "  2. Choose a tag: type $tag and pick 'Create new tag'. Title: Clarus $tag"
     Write-Host "  3. Drag in every file from $out"
     Write-Host "  4. Leave 'Set as the latest release' ticked and press Publish release."
+    Write-Host "  5. Open https://github.com/$oldRepo/releases/latest, press Edit, and replace its"
+    Write-Host "     clarus-feed.json with the new one, so Clarus 1.0.0 and 1.0.1 update too."
 }
 
 if ($NoPublish) { Show-WebSteps; exit 0 }
@@ -145,3 +150,14 @@ if ($LASTEXITCODE -eq 0) {
 }
 if ($LASTEXITCODE -ne 0) { Write-Warning "Publishing failed; you can upload the files by hand."; Show-WebSteps; exit 1 }
 Write-Host "Published: https://github.com/$repo/releases/tag/$tag" -ForegroundColor Green
+
+# ---- 6. Tell Clarus 1.0.0 and 1.0.1 ----
+$oldTag = & gh release view --repo $oldRepo --json tagName --jq .tagName
+if ($LASTEXITCODE -eq 0 -and $oldTag) {
+    & gh release upload $oldTag (Join-Path $out "clarus-feed.json") --clobber --repo $oldRepo
+}
+if ($LASTEXITCODE -ne 0 -or -not $oldTag) {
+    Write-Warning "Could not update clarus-feed.json in $oldRepo, so Clarus 1.0.0 and 1.0.1 won't see this version. Run this script again, or replace the file by hand in its latest release."
+    exit 1
+}
+Write-Host "Clarus 1.0.0 and 1.0.1 will update to it too." -ForegroundColor Green

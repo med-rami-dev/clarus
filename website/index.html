@@ -607,7 +607,7 @@ footer .cable { color: var(--soft); }
       <h1 class="in-hero" style="--d:60ms">Your mic,<br><span class="accent">clean</span> and clear.</h1>
       <p class="lead in-hero" style="--d:120ms">Clarus removes hiss, buzz and room echo from any microphone, shapes and levels your voice, and sends it to Discord, OBS or your game. Live, on your PC.</p>
       <div class="actions in-hero" style="--d:170ms">
-        <a class="btn primary shimmer js-win" href="https://github.com/med-rami-dev/clarus-releases/releases">
+        <a class="btn primary shimmer js-win" href="https://github.com/med-rami-dev/clarus/releases">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.1l7.4-1v7.2H3V5.1zm0 13.8l7.4 1v-7.1H3v6.1zm8.2 1.1L21 21.3v-8.5h-9.8V20zm0-15.9v7.2H21V2.7l-9.8 1.4z"/></svg>
           Download for Windows <small class="js-win-version"></small>
         </a>
@@ -951,7 +951,7 @@ footer .cable { color: var(--soft); }
             <li>Pick your mic in Clarus and press <b>Start</b>. In Discord or your game, pick <b>CABLE Output</b> as the mic.</li>
           </ol>
           <div class="actions">
-            <a class="btn primary shimmer js-win" href="https://github.com/med-rami-dev/clarus-releases/releases">
+            <a class="btn primary shimmer js-win" href="https://github.com/med-rami-dev/clarus/releases">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.1l7.4-1v7.2H3V5.1zm0 13.8l7.4 1v-7.1H3v6.1zm8.2 1.1L21 21.3v-8.5h-9.8V20zm0-15.9v7.2H21V2.7l-9.8 1.4z"/></svg>
               Download for Windows <small class="js-win-version"></small>
             </a>
@@ -1018,7 +1018,7 @@ footer .cable { color: var(--soft); }
     <div class="row">
       <div class="by"><img src="img/icon.png" alt="" width="26" height="26">Crafted by Mohamed Rami </div>
       <nav aria-label="Footer">
-        <a href="https://github.com/med-rami-dev/clarus-releases/issues">Report a bug</a>
+        <a href="https://github.com/med-rami-dev/clarus/issues">Report a bug</a>
         <a href="mailto:contact@mohamedrami.com">Email</a>
         <a href="https://www.instagram.com/med.rami.dev/">Instagram</a>
         <a href="privacy.html">Privacy policy</a>
@@ -1032,7 +1032,7 @@ footer .cable { color: var(--soft); }
 <script>
 // Fill these in when they are ready.
 const SITE = {
-  repo: "med-rami-dev/clarus-releases", // GitHub repository whose releases hold the Windows installer
+  repo: "med-rami-dev/clarus", // GitHub repository whose releases hold the Windows installer
   playUrl: "",                         // Clarus Mic on Google Play, for example https://play.google.com/store/apps/details?id=dev.medrami.clarusmic
   apkUrl: "downloads/ClarusMic-1.3.apk" // leave empty to hide the APK button
 };
@@ -1051,7 +1051,7 @@ for (const a of document.querySelectorAll(".js-apk")) { if (SITE.apkUrl) a.href 
 // so visitors rarely use GitHub's request limit, and the last good answer is used
 // if GitHub can't be reached. With nothing known, the buttons open the Releases page.
 const RELEASES_PAGE = `https://github.com/${SITE.repo}/releases`;
-const CACHE_KEY = "clarus-latest-release-2"; // a new name makes every browser forget its saved answer
+const CACHE_KEY = "clarus-latest-release-3"; // a new name makes every browser forget its saved answer
 const CACHE_MS = 5 * 60 * 1000;
 for (const a of document.querySelectorAll(".js-win")) a.href = RELEASES_PAGE;
 

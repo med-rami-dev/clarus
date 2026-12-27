@@ -24,29 +24,27 @@ A plain static site, no build step:
 
 ## Put it on Cloudflare
 
-The site is at https://clarusmic.com. Its files are the `docs` folder of the public
-`med-rami-dev/clarus-releases` repository, and a Cloudflare Worker named `clarus` serves that folder.
+The site is at https://clarusmic.com. A Cloudflare Worker named `clarus` serves this
+`website` folder from the `med-rami-dev/clarus` repository.
 
-**To update the site**, copy everything in this folder into `docs` there, then commit and
-push. Cloudflare publishes it by itself.
+**To update the site**, change the files here, then commit and push. Cloudflare publishes it
+by itself. `.assetsignore` lists the files that stay off the site.
 
-**To set it up the first time:**
+**To set it up:**
 
-1. In the Cloudflare dashboard, open **Workers & Pages**, create an application and connect
-   it to `med-rami-dev/clarus-releases`. Project name `clarus`, production branch **main**,
-   build command empty, preview builds off, and this deploy command:
-   `npx wrangler deploy --name clarus --assets docs --compatibility-date 2026-12-01`
-2. Open the Worker's domain settings and add `clarusmic.com` as a custom domain, then
-   `www.clarusmic.com`. Cloudflare adds the DNS records itself.
+1. In the Cloudflare dashboard, open **Workers & Pages** > `clarus` > **Settings** > **Build**
+   and connect it to `med-rami-dev/clarus`. Production branch **main**, build command empty,
+   preview builds off, build watch path `website/*`, and this deploy command:
+   `npx wrangler deploy --name clarus --assets website --compatibility-date 2026-12-01`
+2. The Worker's custom domains are `clarusmic.com` and `www.clarusmic.com`.
 3. Check that https://clarusmic.com/credit and https://clarusmic.com/privacy.html open.
-4. Only then, forward the old address: in `clarus-releases` on GitHub, open
-   **Settings > Pages** and set **Custom domain** to `clarusmic.com`. GitHub then sends
-   visitors from https://med-rami-dev.github.io/clarus-releases/ to the new site. A warning
-   there that the DNS check failed is expected, because the domain points at Cloudflare.
-   GitHub adds a `docs/CNAME` file: keep it when you copy new files in.
+4. The old address, https://med-rami-dev.github.io/clarus-releases/, is GitHub Pages in the
+   `clarus-releases` repository. To send its visitors to the new site, open **Settings > Pages**
+   there and set **Custom domain** to `clarusmic.com`. A warning that the DNS check failed is
+   expected, because the domain points at Cloudflare.
 5. Put https://clarusmic.com/privacy in Google Play as the privacy policy.
 
-**Leave GitHub Pages switched on.** Copies of Clarus already installed open the credits page
+**Leave GitHub Pages switched on in `clarus-releases`.** Copies of Clarus already installed open the credits page
 at the old address, and would get a 404 without it.
 
 Cloudflare serves `privacy.html` at `/privacy`, and so on; addresses with `.html` redirect.
@@ -60,7 +58,7 @@ and a new page with an old script can show some text in English.
 Open `index.html` and look for `const SITE` near the end:
 
 - `repo`: the repository whose releases hold the Windows installer, now
-  `med-rami-dev/clarus-releases` (the same one the app's updater uses). The page reads the
+  `med-rami-dev/clarus` (the same one the app's updater uses). The page reads the
   version from GitHub each time, so you never edit it here. It shows that version on both
   **Download for Windows** buttons and in the Clarus for Windows card (with the release date
   and a What's new link), and the buttons download that release's

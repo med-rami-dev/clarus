@@ -1,18 +1,17 @@
 name: Build (Windows)
 
-# This workflow runs in the code repo (med-rami-dev/clarus). Every push
-# builds the installer. Pushing a tag such as v1.7.5 also publishes it as a
-# release in the releases repo (RELEASES_REPO in
-# app/src-tauri/src/models.rs, now med-rami-dev/clarus-releases), which is where
-# installed copies of Clarus look for updates and extra downloads.
+# Every push builds the installer. Pushing a tag such as v1.0.2 also publishes it as a
+# release in this repo (RELEASES_REPO in app/src-tauri/src/models.rs), which is where
+# installed copies of Clarus look for updates and extra downloads. A tag that already
+# has a release (made by release-local.ps1) is left alone.
 # The tag must match "version" in app/src-tauri/tauri.conf.json.
 #
-# Set these once in the code repo (Settings > Secrets and variables > Actions),
-# see "Releasing" in README.md:
-#   secret   RELEASES_TOKEN                      fine-grained token, Contents: read and write on the releases repo only
+# Set these once (Settings > Secrets and variables > Actions), see "Releasing" in README.md:
 #   secret   TAURI_SIGNING_PRIVATE_KEY           the private key file's contents
 #   secret   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  its password
 #   variable TAURI_UPDATER_PUBKEY                the public key (.pub file's contents)
+#   secret   OLD_RELEASES_TOKEN                  fine-grained token, Contents: read and write on
+#                                                clarus-releases only, so Clarus 1.0.0 and 1.0.1 update too
 on:
   push:
     tags: ['v*']
@@ -21,7 +20,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read    # releases go to the other repo with RELEASES_TOKEN
+  contents: write   # to publish releases here; pull requests from forks only get read
 
 jobs:
   build:
@@ -44,15 +43,16 @@ jobs:
           echo "RELEASES_NAME=${repo#*/}" >> "$GITHUB_ENV"
           echo "Releases go to $repo"
 
-      - name: Check the release token
+      - name: Check whether this version is already released
+        id: released
         if: ${{ startsWith(github.ref, 'refs/tags/v') }}
         shell: bash
         env:
-          RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$RELEASES_TOKEN" ]; then
-            echo "::error::Add the secret RELEASES_TOKEN (a fine-grained token with Contents: read and write on $RELEASES_REPO). See Releasing in README.md."
-            exit 1
+          if gh release view "${{ github.ref_name }}" --repo "$RELEASES_REPO" >/dev/null 2>&1; then
+            echo "done=true" >> "$GITHUB_OUTPUT"
+            echo "${{ github.ref_name }} is already released; not publishing it again."
           fi
 
       - uses: actions/setup-node@v4
@@ -151,16 +151,14 @@ jobs:
           npx tauri build
 
       - name: Build and publish the release
-        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        if: ${{ startsWith(github.ref, 'refs/tags/v') && steps.released.outputs.done != 'true' }}
         uses: tauri-apps/tauri-action@v0
         env:
-          GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         with:
           owner: ${{ env.RELEASES_OWNER }}
           repo: ${{ env.RELEASES_NAME }}
-          # The tag is made in the releases repo, on its own main branch (it never
-          # sees this repo's commits, so it needs at least one commit, a README).
-          releaseCommitish: main
+          releaseCommitish: ${{ github.sha }}
           projectPath: app
           tauriScript: npx tauri
           tagName: ${{ github.ref_name }}
@@ -174,20 +172,35 @@ jobs:
       # Clarus reads clarus-feed.json (1.7.x read latest.json, the first 1.0.0 to 1.1.1 clarus-update.json):
       # copy the file tauri-action wrote under the new name.
       - name: Publish the update file under the name Clarus reads
-        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        if: ${{ startsWith(github.ref, 'refs/tags/v') && steps.released.outputs.done != 'true' }}
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh release download "${{ github.ref_name }}" --pattern latest.json --repo "$RELEASES_REPO" --output clarus-feed.json
           gh release upload "${{ github.ref_name }}" clarus-feed.json --clobber --repo "$RELEASES_REPO"
 
       - name: Attach the AI downloads to the release
-        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        if: ${{ startsWith(github.ref, 'refs/tags/v') && steps.released.outputs.done != 'true' }}
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ github.ref_name }}" release-extras/*.zip --clobber --repo "$RELEASES_REPO"
+
+      # Clarus 1.0.0 and 1.0.1 only look for updates in the old releases repo.
+      - name: Tell Clarus 1.0.0 and 1.0.1 about the new version
+        if: ${{ startsWith(github.ref, 'refs/tags/v') && steps.released.outputs.done != 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.OLD_RELEASES_TOKEN }}
+          OLD_REPO: med-rami-dev/clarus-releases
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::OLD_RELEASES_TOKEN is not set: put clarus-feed.json in the latest release of $OLD_REPO by hand, or Clarus 1.0.0 and 1.0.1 won't update."
+            exit 0
+          fi
+          old=$(gh release view --repo "$OLD_REPO" --json tagName --jq .tagName)
+          gh release upload "$old" clarus-feed.json --clobber --repo "$OLD_REPO"
 
       - uses: actions/upload-artifact@v4
         with:

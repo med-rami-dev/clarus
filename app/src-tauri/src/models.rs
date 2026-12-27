@@ -46,11 +46,12 @@ fn hf(repo: &str, file: &'static str) -> Part {
 }
 
 /// The public GitHub repo that holds Clarus's releases (installers, clarus-feed.json
-/// and the extra downloads). The code lives in med-rami-dev/clarus; its
-/// release workflow publishes here. Change this one line (and the updater
+/// and the extra downloads), the same one as the code. Clarus 1.0.0 and 1.0.1 look in
+/// med-rami-dev/clarus-releases instead, so each release also updates the feed file there.
+/// Change this one line (and the updater
 /// endpoint in tauri.conf.json, which the workflow also rewrites from
 /// RELEASES_REPO) to move releases somewhere else.
-pub const RELEASES_REPO: &str = "med-rami-dev/clarus-releases";
+pub const RELEASES_REPO: &str = "med-rami-dev/clarus";
 pub const LLAMA_TAG: &str = "b9628";
 const LLAMA_SHA256: &str = "0545d862acf0940288a13cd4eb1e9c995fb0c42db86d011eabc54fd886cd044e";
 

@@ -119,10 +119,9 @@ push (Actions tab, "Build (Windows)").
 
 ## Updates
 
-The code lives in `med-rami-dev/clarus`; releases live in a separate repo,
-`med-rami-dev/clarus-releases`. The installed Clarus updates itself
-and downloads its extras (the graphics card speech helper) from the releases
-repo. That name is set in one place, `RELEASES_REPO` in
+The code, the releases and the website all live in `med-rami-dev/clarus`. The
+installed Clarus updates itself and downloads its extras (the graphics card speech
+helper) from its releases. That name is set in one place, `RELEASES_REPO` in
 `app/src-tauri/src/models.rs`; the release workflow reads it from there and
 also writes it into the updater address in `tauri.conf.json`. The releases repo
 has to be public, because installed copies download from it without signing
@@ -147,29 +146,19 @@ update to your users.
 
 Once, before your first release:
 
-1. On GitHub, create a **public** repo named `clarus-releases`, ticking
-   **Add a README file** (the release tags are made on its `main` branch, so it
-   needs one commit).
-2. Make a token that can publish there: your profile picture > Settings >
-   Developer settings > Personal access tokens > **Fine-grained tokens** >
-   Generate new token. Repository access: **Only select repositories** >
-   `clarus-releases`. Permissions > Repository permissions > **Contents: Read
-   and write**. Pick an expiry and copy the token.
-3. Make your update key on your own PC (skip if you already have one):
+1. Make your update key on your own PC (skip if you already have one):
    `npx tauri signer generate -w %USERPROFILE%\.tauri\clarus.key` (run it in
    `app`). Pick a password. It writes `clarus.key` (private) and `clarus.key.pub`
    (public).
-4. In the **code** repo `clarus`, open Settings > Secrets and variables > Actions:
-   - secret `RELEASES_TOKEN`: the token from step 2
+2. In this repo, open Settings > Secrets and variables > Actions:
    - secret `TAURI_SIGNING_PRIVATE_KEY`: the whole text of `clarus.key`
    - secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: its password
    - variable (Variables tab) `TAURI_UPDATER_PUBKEY`: the whole text of `clarus.key.pub`
-5. Keep `clarus.key` and its password somewhere safe besides your PC. If you
+   - secret `OLD_RELEASES_TOKEN`: a fine-grained token with Contents: Read and write on
+     `clarus-releases` only (see "Clarus 1.0.0 and 1.0.1" below)
+3. Keep `clarus.key` and its password somewhere safe besides your PC. If you
    lose them, copies already installed can never update again and people have
    to reinstall by hand. Never commit the key or put it in a zip.
-
-When the token expires, make a new one the same way and replace the
-`RELEASES_TOKEN` secret; a tag pushed without it stops with a clear message.
 
 Each release:
 
@@ -177,12 +166,17 @@ Each release:
    `app/src-tauri/Cargo.toml` and `app/package.json`.
 2. Commit, then push a tag with that number:
    `git tag v1.0.0 && git push origin v1.0.0`.
-3. The workflow builds and signs the installer in the code repo and
-   publishes the release in `clarus-releases` with:
+3. The workflow builds and signs the installer and
+   publishes the release with:
    - `Clarus_<version>_x64-setup.exe`, the installer people download
    - `clarus-feed.json` and the `.sig` file, which installed Clarus reads to update
    - `clarus-ai-vulkan-win-x64.zip`, the graphics card speech helper that
      Clarus downloads when someone turns the graphics card on
+
+**Clarus 1.0.0 and 1.0.1** look for updates in the older `med-rami-dev/clarus-releases`
+repo. So each release also replaces `clarus-feed.json` in that repo's latest release; it
+points those copies to the installer here. Keep that repo public, and don't publish new
+releases in it.
 
 An installed Clarus only takes a version higher than its own.
 
@@ -190,8 +184,8 @@ Clarus started again at 1.0.0 twice: after 1.7.33 and after 1.1.1. Copies from
 before the last restart (1.7.x, and the first 1.0.0 to 1.1.1) won't update to the
 new 1.0.0: uninstall them and install it by hand once. Each restart uses a new
 update file name: 1.7.x read `latest.json`, the first 1.0.0 to 1.1.1 read
-`clarus-update.json`, and Clarus now reads `clarus-feed.json`. Older releases in
-clarus-releases don't have that file, so they can never be offered to a new
+`clarus-update.json`, and Clarus now reads `clarus-feed.json`. Older releases
+don't have that file, so they can never be offered to a new
 install as an "update". When a release has no `clarus-feed.json`, Clarus just
 says it's up to date.
 
@@ -203,7 +197,7 @@ release with "Set as the latest release" ticked, and any other release (such as
 ### Releasing from your PC (no GitHub Actions)
 
 If GitHub Actions can't run (for example, the account's billing is locked), build
-and sign the release on your own PC instead. You need the update key from step 3
+and sign the release on your own PC instead. You need the update key from step 1
 above (`%USERPROFILE%\.tauri\clarus.key` and `clarus.key.pub`); the token and the
 repo secrets aren't used.
 
@@ -216,10 +210,11 @@ repo secrets aren't used.
    installer, and puts every file the release needs in `release\v<version>`.
    `tauri.conf.json` is put back afterwards, so git shows no change.
 3. If the GitHub CLI (`gh`) is installed and signed in, the script offers to
-   publish the release in `clarus-releases` for you. Otherwise open
-   `https://github.com/med-rami-dev/clarus-releases/releases/new`, make the tag
+   publish the release for you. Otherwise open
+   `https://github.com/med-rami-dev/clarus/releases/new`, make the tag
    `v<version>`, drag in every file from `release\v<version>`, and press
-   **Publish release**.
+   **Publish release**. Then replace `clarus-feed.json` in the latest release of
+   `clarus-releases` with the new one.
 
 The first copy built with your key has to be installed by hand once (a copy built
 without the key can't check signatures). After that, every release you publish
@@ -679,8 +674,7 @@ python tools/voice_changer_hiss_test.py clarus_engine noisy.wav
 
 Settings > About links to the credits page, https://clarusmic.com/credit
 (`website/credit.html`), which lists the projects below. It is part of the website and
-uses its fonts and images, so copy the whole `website` folder into `docs` in the public
-`clarus-releases` repo whenever it changes; Cloudflare publishes it from there (see
+uses its fonts and images. Cloudflare publishes the `website` folder of this repo (see
 `website/README.md`).
 
 RNNoise is bundled in `engine/thirdparty/rnnoise` under its BSD licence.
