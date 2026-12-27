@@ -6,7 +6,7 @@ name: Build (Windows)
 # has a release (made by release-local.ps1) is left alone.
 # The tag must match "version" in app/src-tauri/tauri.conf.json.
 #
-# Set these once (Settings > Secrets and variables > Actions), see "Releasing" in README.md:
+# Set these once (Settings > Secrets and variables > Actions), see docs/RELEASING.md:
 #   secret   TAURI_SIGNING_PRIVATE_KEY           the private key file's contents
 #   secret   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  its password
 #   variable TAURI_UPDATER_PUBKEY                the public key (.pub file's contents)

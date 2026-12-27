@@ -4,7 +4,7 @@
 # Needs: Visual Studio 2022 Build Tools (Desktop development with C++), CMake, Git,
 # Node.js 20+ and Rust (https://rustup.rs, the default "stable-msvc" toolchain).
 #
-# Releases are normally built by GitHub (see "Releasing" in README.md). A local build
+# Releases are normally built by GitHub (see docs/RELEASING.md). A local build
 # has no update signature unless TAURI_SIGNING_PRIVATE_KEY is set, which is fine for
 # trying it out.
 $ErrorActionPreference = 'Stop'

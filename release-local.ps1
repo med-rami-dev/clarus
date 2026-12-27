@@ -47,7 +47,7 @@ Write-Host "Building Clarus $version for $repo (release $tag)" -ForegroundColor 
 
 # ---- 2. Key, password, notes ----
 $pubFile = "$KeyFile.pub"
-if (-not (Test-Path $KeyFile)) { throw "Update key not found: $KeyFile (see Releasing in README.md, or pass -KeyFile)" }
+if (-not (Test-Path $KeyFile)) { throw "Update key not found: $KeyFile (see docs\RELEASING.md, or pass -KeyFile)" }
 if (-not (Test-Path $pubFile)) { throw "Public key not found: $pubFile" }
 
 $passwordFromUs = $false

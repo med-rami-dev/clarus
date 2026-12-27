@@ -22,7 +22,7 @@ function find(dir) {
 const engine = find(buildDir);
 const exe = (n) => (process.platform === 'win32' ? `${n}.exe` : n);
 if (!engine) {
-  console.error('Engine not found. Build it first (see README).');
+  console.error('Engine not found. Build it first (see docs/DEVELOPMENT.md).');
   process.exit(1);
 }
 
