@@ -11,7 +11,7 @@ from React + Tailwind as plain CSS (`css/components.css`) and JavaScript
 | Border Beam | The light that runs round the app window at the top and the Windows download card | Magic UI (Dillion Verma) | https://21st.dev/@dillionverma/components/border-beam | MIT |
 | Marquee | The two scrolling rows of apps and features | Magic UI (Dillion Verma) | https://21st.dev/@dillionverma/components/marquee | MIT |
 | Magic Card | The spotlight that follows the mouse on the feature cards | Magic UI (Dillion Verma) | https://21st.dev/@dillionverma/components/magic-card | MIT |
-| Stacking Cards | The four cards under "Light, private, yours" that stack as you scroll | Khoa Phan (pldkhoa.dev) | https://21st.dev | shared on 21st.dev; check the component page for its licence |
+| Stacking Cards | The four cards under "Light, private, yours" that stack as you scroll | Khoa Phan (pldkhoa.dev), in Fancy Components (Daniel Petho) | https://21st.dev/@danielpetho/components/stacking-cards | MIT |
 | AI Voice Input | The voice command demo in Live AI | Kokonut UI (kokonutd) | https://21st.dev/@kokonutd/components/ai-voice-input | MIT |
 | Particles | The faint drifting dots behind the whole page | Magic UI (Dillion Verma) | https://21st.dev/@dillionverma/components/particles | MIT |
 | Animated Beam | The lines from your mic, through Clarus, to each app | Magic UI (Dillion Verma) | https://21st.dev/@dillionverma/components/animated-beam | MIT |
@@ -19,13 +19,14 @@ from React + Tailwind as plain CSS (`css/components.css`) and JavaScript
 | Text Reveal | The sentence that lights up word by word as you scroll | Magic UI (Dillion Verma) | https://21st.dev/@dillionverma/components/text-reveal | MIT |
 | Shimmer Button | The light round the Download for Windows buttons | Magic UI (Dillion Verma) | https://21st.dev/@dillionverma/components/shimmer-button | MIT |
 | Accordion | The questions section | shadcn/ui (shadcn) | https://21st.dev/@shadcn/components/accordion | MIT |
+| Phone Mockups | The phone carousel in the Android section | Solace UI (solaceui) | https://21st.dev/@solaceui/components/phone-mockups-1 | MIT |
 
 Source repositories: Magic UI https://github.com/magicuidesign/magicui ,
-Kokonut UI https://github.com/kokonut-labs/kokonutui , shadcn/ui https://github.com/shadcn-ui/ui .
+Kokonut UI https://github.com/kokonut-labs/kokonutui , Fancy Components https://github.com/danielpetho/fancy , shadcn/ui https://github.com/shadcn-ui/ui .
 
 ## MIT licence (applies to each component above, with its own copyright holder)
 
-Copyright (c) Magic UI; Copyright (c) Kokonut UI; Copyright (c) shadcn
+Copyright (c) Magic UI; Copyright (c) Kokonut UI; Copyright (c) shadcn; Copyright (c) 2024 Daniel Petho; Copyright (c) Solace UI
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -44,7 +45,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-| Phone Mockups | The phone carousel in the Android section | 21st.dev (phone-mockups-1) | https://21st.dev | shared on 21st.dev; check the component page for its licence |
 
 ## Discord logo
 
@@ -60,9 +60,5 @@ their logos to say which apps Clarus works with. The SVG paths come from Simple 
 https://simpleicons.org); that licence covers the drawing, not the trademark, which stays with each owner.
 OBS, Counter-Strike and Fortnite are white because their own colour is too dark for the page. Zoom is
 drawn in white on a blue tile.
-
-Permission not yet obtained: Zoom, Riot Games (Valorant), Epic Games (Fortnite), Valve (Counter-Strike 2),
-Google (Meet), Microsoft (Teams) and the OBS Project ask for written permission before their logos are
-used to promote another product.
 
 The gamepad next to "Any game" and "Your game" is a generic icon drawn for this site.
