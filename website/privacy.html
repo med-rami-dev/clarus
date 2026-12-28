@@ -6,9 +6,9 @@
 <title>Clarus Mic privacy policy</title>
 <link rel="canonical" href="https://clarusmic.com/privacy">
 <link rel="icon" href="img/favicon.png">
-<link rel="stylesheet" href="css/languages.css?v=6">
-<script src="js/i18n.js?v=6"></script>
-<script src="js/language-pick.js?v=6" defer></script>
+<link rel="stylesheet" href="css/languages.css?v=7">
+<script src="js/i18n.js?v=7"></script>
+<script src="js/language-pick.js?v=7" defer></script>
 <meta name="theme-color" content="#000000">
 <style>
 @font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(fonts/barlow-latin-400-normal.woff2) format("woff2"); }
@@ -46,6 +46,7 @@ main { max-width: 760px; margin: 32px auto 64px; padding: 40px 40px 32px; backgr
 .app { color: var(--accent); font: 600 15px/1 "Barlow Condensed", Barlow, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
 h1 { font: 600 44px/1 "Barlow Condensed", Barlow, sans-serif; text-transform: uppercase; margin: 12px 0 8px; }
 h2 { font: 600 24px/1.1 "Barlow Condensed", Barlow, sans-serif; text-transform: uppercase; letter-spacing:.01em; margin: 34px 0 8px; }
+h3 { font: 600 18px/1.3 Barlow, sans-serif; margin: 24px 0 6px; }
 p, li { color: var(--muted); }
 a { color: var(--accent); }
 ul { padding-inline-start: 20px; margin: 8px 0; }
@@ -59,9 +60,10 @@ nav a { text-decoration: none; margin-inline-end: 18px; }
 <main>
 <div class="app">Clarus Mic</div>
 <h1>Privacy policy</h1>
-<p>Last updated: December 24, 2026</p>
+<p>Last updated: December 28, 2026</p>
 <p class="translated-note" hidden>This is a translation to help you read. The English version is the one that applies.</p>
 <p>Clarus Mic is made by Mohamed Rami. This policy explains what the app does with your information. In short: the app sends your voice only to your own PC, and it does not collect, keep or share anything about you.</p>
+<p>Using Clarus on a Windows PC? Read <a href="#windows">the Windows section</a>.</p>
 <h2>What the app does</h2>
 <p>Clarus Mic lets you use your Android phone as a microphone for Clarus, a voice app on your Windows PC. The phone records your voice and sends it to the PC you connect to, over your own Wi-Fi network or a USB cable.</p>
 <h2>Information the app uses</h2>
@@ -94,6 +96,28 @@ nav a { text-decoration: none; margin-inline-end: 18px; }
 <p>The app does not collect personal information from anyone, children included.</p>
 <h2>Your choices</h2>
 <p>You can stop the mic at any time from the app or the notification. You can turn off the microphone or camera permission in your phone&#x27;s settings. Uninstalling the app removes everything it saved on your phone.</p>
+<h2 id="windows">Clarus for Windows</h2>
+<p>The sections above are about Clarus Mic, the phone app. This one is about Clarus, the app on your Windows PC. In short: your audio is processed on your PC and is never uploaded, and Clarus has no telemetry. It goes online only for updates and for the AI models you choose to use.</p>
+<h3>What stays on your PC</h3>
+<ul>
+<li>Audio: Clarus processes your microphone on your PC, and the sound of other programs if you use the mixer or captions. Noise removal, voice effects, captions, translation and voice commands all run there. Your audio is never sent to the developer or to a Clarus server. Apps you use Clarus with, such as Discord or a game, receive your voice as they would from any microphone.</li>
+<li>Recordings: Clarus saves audio only when you record, take a voice note or save a before and after clip. The files stay in the folder you choose, or in Documents\Clarus.</li>
+<li>Settings: your devices, sound settings, profiles, shortcuts and phone connection code are saved on your PC. If you teach Clarus your voice for voice commands, it also saves a small voice profile there, which is not a recording.</li>
+<li>Log file: Clarus keeps a small log on your PC to help find problems. It holds technical details, errors and sometimes a few words that voice commands or captions heard. Clarus never sends it anywhere.</li>
+</ul>
+<h3>When Clarus goes online</h3>
+<ul>
+<li>Updates: the installed app checks GitHub for a new version shortly after it opens and every 4 hours, and downloads it if there is one. You can turn off automatic checks in Settings &gt; Updates.</li>
+<li>AI models: captions, translation, voice commands and AI voices need model files. Clarus downloads them when you turn on or set up a feature that needs them, from Hugging Face, GitHub, alphacephei.com (Vosk) and the Python Package Index. After that, these features work offline.</li>
+<li>What those servers see: your IP address and basic request details, such as the file requested and sometimes the Clarus version. Clarus sends no audio, captions, settings or user ID. These services handle requests under their own privacy policies. GitHub shows the developer download totals, not who downloaded.</li>
+<li>Microsoft WebView2: Clarus shows its window with this Microsoft component. The installer downloads it from Microsoft if your PC does not have it. Microsoft may collect its own diagnostic data, under its privacy policy and your Windows settings.</li>
+</ul>
+<h3>No telemetry</h3>
+<p>Clarus has no accounts, ads, analytics, usage tracking or automatic crash reports. The developer receives nothing from the app unless you choose to send it, for example a log file with a bug report.</p>
+<h3>Your local network</h3>
+<p>If you turn on Phone mic, Clarus accepts a connection from your phone and tells devices on your local network that search for Clarus your PC&#x27;s name. This is off until you turn it on.</p>
+<h3>Removing your data</h3>
+<p>Uninstalling Clarus can leave your settings, logs, downloaded models and recordings on your PC. To remove them, delete the Clarus folders in %APPDATA%, %LOCALAPPDATA% and Documents, and any recordings you saved elsewhere.</p>
 <h2>Changes to this policy</h2>
 <p>If this policy changes, the new version will be in the app and at the same web address, with a new date at the top.</p>
 <h2>Contact</h2>

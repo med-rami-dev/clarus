@@ -5,8 +5,9 @@ A plain static site, no build step:
 - `index.html`: the landing page, in the same black and orange as the Clarus app, with
   screenshots of Clarus 1.1.0 (Voice effects, Mixer, Phone mic, Live AI, light look) and
   of Clarus Mic on Android.
-- `privacy.html` and `terms.html`: Clarus Mic's privacy policy and terms. The text is
-  unchanged; only the look is new.
+- `privacy.html` and `terms.html`: the privacy policy and terms. The policy covers Clarus Mic,
+  with a section on Clarus for Windows: update it when the app starts using a new server or
+  saving something new.
 - `credit.html`: every project Clarus and this site use, with its licence. The app's
   Settings > About opens it at `https://clarusmic.com/credit`, so keep the file name.
   `credit/index.html` only redirects there, for older copies of the app.
@@ -49,8 +50,8 @@ already installed open the credits page at the old address, and would get a 404 
 
 Cloudflare serves `privacy.html` at `/privacy`, and so on; addresses with `.html` redirect.
 
-**Every time you change a file in `js`, `css` or `i18n`**, raise the number in `?v=6` on the `js/`
-and `css/` lines of all four pages (`?v=7`, and so on). Browsers keep the old files for a while,
+**Every time you change a file in `js`, `css` or `i18n`**, raise the number in `?v=7` on the `js/`
+and `css/` lines of all four pages (`?v=8`, and so on). Browsers keep the old files for a while,
 and a new page with an old script can show some text in English.
 
 ## The download buttons
