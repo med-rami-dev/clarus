@@ -1026,7 +1026,4 @@ i18n.add('vi', {
   "Say “Clarus”, then a command, to mute your mic or change your voice without touching the keyboard.": "Nói “Clarus”, rồi một lệnh, để tắt tiếng mic hoặc đổi giọng mà không cần chạm vào bàn phím.",
   "Say “Clarus” 4 times, and it only answers to you.": "Nói “Clarus” 4 lần và nó chỉ trả lời bạn.",
   "Make your own: choose what you say and what happens.": "Tự tạo lệnh: chọn câu bạn nói và điều sẽ xảy ra.",
-  "Program volumes aren't available on Linux yet.": "Âm lượng chương trình chưa có trên Linux.",
-  "Translated captions aren't available on Linux yet.": "Phụ đề dịch chưa có trên Linux.",
-  "There is no virtual mic. Clarus needs PipeWire or PulseAudio to make one. Start it, then press the refresh button.": "Không có micrô ảo. Clarus cần PipeWire hoặc PulseAudio để tạo micrô này. Hãy khởi động nó rồi nhấn nút làm mới.",
 });

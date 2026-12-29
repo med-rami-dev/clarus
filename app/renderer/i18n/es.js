@@ -1026,7 +1026,4 @@ i18n.add('es', {
   "Say “Clarus”, then a command, to mute your mic or change your voice without touching the keyboard.": "Di «Clarus» y luego un comando para silenciar tu micrófono o cambiar tu voz sin tocar el teclado.",
   "Say “Clarus” 4 times, and it only answers to you.": "Di «Clarus» 4 veces y solo te responderá a ti.",
   "Make your own: choose what you say and what happens.": "Crea los tuyos: elige qué dices y qué ocurre.",
-  "Program volumes aren't available on Linux yet.": "Los volúmenes de los programas aún no están disponibles en Linux.",
-  "Translated captions aren't available on Linux yet.": "Los subtítulos traducidos aún no están disponibles en Linux.",
-  "There is no virtual mic. Clarus needs PipeWire or PulseAudio to make one. Start it, then press the refresh button.": "No hay micrófono virtual. Clarus necesita PipeWire o PulseAudio para crearlo. Inícialo y pulsa el botón de actualizar.",
 });

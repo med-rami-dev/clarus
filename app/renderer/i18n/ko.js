@@ -1026,7 +1026,4 @@ i18n.add('ko', {
   "Say “Clarus”, then a command, to mute your mic or change your voice without touching the keyboard.": "“Clarus”라고 말한 뒤 명령을 말하면 키보드를 건드리지 않고 마이크를 음소거하거나 목소리를 바꿀 수 있어요.",
   "Say “Clarus” 4 times, and it only answers to you.": "“Clarus”라고 4번 말하면 내 목소리에만 답해요.",
   "Make your own: choose what you say and what happens.": "직접 만들어 보세요. 할 말과 일어날 일을 고르면 돼요.",
-  "Program volumes aren't available on Linux yet.": "프로그램 볼륨은 아직 Linux에서 사용할 수 없습니다.",
-  "Translated captions aren't available on Linux yet.": "번역 자막은 아직 Linux에서 사용할 수 없습니다.",
-  "There is no virtual mic. Clarus needs PipeWire or PulseAudio to make one. Start it, then press the refresh button.": "가상 마이크가 없습니다. Clarus가 만들려면 PipeWire 또는 PulseAudio가 필요합니다. 실행한 다음 새로고침 버튼을 누르세요.",
 });

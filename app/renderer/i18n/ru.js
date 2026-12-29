@@ -1026,7 +1026,4 @@ i18n.add('ru', {
   "Say “Clarus”, then a command, to mute your mic or change your voice without touching the keyboard.": "Скажите «Clarus», а затем команду, чтобы заглушить микрофон или изменить голос, не трогая клавиатуру.",
   "Say “Clarus” 4 times, and it only answers to you.": "Скажите «Clarus» 4 раза, и он будет отвечать только вам.",
   "Make your own: choose what you say and what happens.": "Создайте свои: выберите, что вы говорите и что происходит.",
-  "Program volumes aren't available on Linux yet.": "Громкость программ пока недоступна в Linux.",
-  "Translated captions aren't available on Linux yet.": "Субтитры с переводом пока недоступны в Linux.",
-  "There is no virtual mic. Clarus needs PipeWire or PulseAudio to make one. Start it, then press the refresh button.": "Виртуального микрофона нет. Чтобы его создать, Clarus нужен PipeWire или PulseAudio. Запустите его и нажмите кнопку обновления.",
 });

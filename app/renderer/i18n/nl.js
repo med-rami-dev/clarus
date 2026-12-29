@@ -1026,7 +1026,4 @@ i18n.add('nl', {
   "Say “Clarus”, then a command, to mute your mic or change your voice without touching the keyboard.": "Zeg “Clarus” en dan een opdracht om je mic te dempen of je stem te veranderen zonder het toetsenbord aan te raken.",
   "Say “Clarus” 4 times, and it only answers to you.": "Zeg 4 keer “Clarus” en het reageert alleen op jou.",
   "Make your own: choose what you say and what happens.": "Maak je eigen: kies wat je zegt en wat er gebeurt.",
-  "Program volumes aren't available on Linux yet.": "Programmavolumes zijn nog niet beschikbaar op Linux.",
-  "Translated captions aren't available on Linux yet.": "Vertaalde ondertitels zijn nog niet beschikbaar op Linux.",
-  "There is no virtual mic. Clarus needs PipeWire or PulseAudio to make one. Start it, then press the refresh button.": "Er is geen virtuele microfoon. Clarus heeft PipeWire of PulseAudio nodig om er een te maken. Start het en druk daarna op de vernieuwknop.",
 });
