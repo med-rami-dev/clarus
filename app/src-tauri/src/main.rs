@@ -8,6 +8,7 @@ mod callouts;
 mod child;
 mod engine;
 mod log;
+mod media;
 mod models;
 mod phone;
 mod settings;
@@ -634,6 +635,7 @@ fn main() {
             ai::open_folder,
             ai::program_pick,
             ai::program_open,
+            media::media_control,
             voices::voices_list,
             voices::voices_add,
             voices::voices_remove,

@@ -83,6 +83,7 @@
       openFolder: (which) => fire('open_folder', { which }),
       pickProgram: () => invoke('program_pick'),
       openProgram: (path) => invoke('program_open', { path }),
+      media: (what, player) => invoke('media_control', { what, player: String(player || '') }),
       onEvent: (handler) => on('ai-event', handler),
       onCaption: (handler) => on('caption', handler),
       onProgress: (handler) => on('model-progress', handler),

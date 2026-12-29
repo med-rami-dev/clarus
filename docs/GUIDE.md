@@ -326,6 +326,17 @@ command didn't run, is written to clarus.log ("voice commands").
   Ukrainian and Vietnamese (Vosk has no Indonesian model). New commands and languages need no
   code. A language whose Vosk model is not built in can be added under
   `languages` with the model's name and size, and Clarus offers to download it.
+- "Next song", "previous song", "pause" and "play music" control whatever is playing:
+  Spotify, a browser, VLC or any other player that shows up in Windows' own media
+  controls. Add the name ("play Spotify", "pause Spotify", "Spotify next") to control
+  Spotify only; "play Spotify" opens it first if it is closed. No Spotify account link
+  is needed, so it can't search for a song by name. The Chinese, Hindi, Portuguese,
+  Russian, Turkish, Ukrainian and Vietnamese speech models don't know the word
+  "Spotify": there, "open the music player" (in that language) opens and plays it,
+  and the general commands do the rest. In Spotify, "previous song" may
+  restart the current song first, as its own button does. "Stop music" is a different
+  command: it stops sharing the Music track with others. The same controls can be
+  steps in My commands. The code is in `app/src-tauri/src/media.rs`.
 - "Play [sound]" plays a file from `Documents\Clarus\Sounds` by its file name;
   "take note" records a 10-second voice note to `Documents\Clarus\Notes`;
   "record" records to `Documents\Clarus\Recordings`.

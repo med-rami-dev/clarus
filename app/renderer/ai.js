@@ -756,6 +756,7 @@ function actionLabel(c) {
     case 'captions.start': return 'Turns on live captions and translation';
     case 'captions.stop': return 'Turns off live captions and translation';
     case 'note': return 'Records a 10-second voice note';
+    case 'media': return stepsLabel([{ do: c.value === 'spotify' ? 'spotify' : 'media', value: c.do }]);
     case 'play': return c.sound ? `Plays ${c.sound.name} to everyone` : 'Plays a sound';
     case 'custom': return stepsLabel(c.custom.steps);
     default: return c.action || '';
@@ -907,6 +908,8 @@ function normPhrase(text) {
 
 const trackChoices = () => (state.tracks && state.tracks.length ? state.tracks : TRACKS).map((t) => [t.name, t.name]);
 
+const MEDIA = [['play', 'Play'], ['pause', 'Pause'], ['next', 'Next song'], ['previous', 'Previous song']];
+
 const STEP_TYPES = [
   { do: 'mute', name: 'Mute my mic', label: () => 'mutes your mic' },
   { do: 'unmute', name: 'Unmute my mic', label: () => 'unmutes your mic' },
@@ -917,6 +920,8 @@ const STEP_TYPES = [
   { do: 'mic', name: 'Switch microphone', choices: () => state.devices.inputs.map((n) => [n, n]), label: (n) => `switches to ${n}` },
   { do: 'track.share', name: 'Let others hear a track', choices: trackChoices, label: (n) => `lets others hear the ${n} track` },
   { do: 'track.stop', name: 'Stop sharing a track', choices: trackChoices, label: (n) => `stops sharing the ${n} track` },
+  { do: 'media', name: 'Control your music', choices: () => MEDIA, label: (n) => `presses “${n}” in your music player` },
+  { do: 'spotify', name: 'Control Spotify', choices: () => MEDIA, label: (n) => `presses “${n}” in Spotify` },
   { do: 'captions.start', name: 'Start live captions', label: () => 'starts live captions' },
   { do: 'captions.stop', name: 'Stop live captions', label: () => 'stops live captions' },
   { do: 'record.start', name: 'Start recording', label: () => 'starts recording' },
@@ -946,6 +951,8 @@ function stepAction(step) {
   switch (step.do) {
     case 'track.share': return { action: 'track', value: step.value, do: 'share' };
     case 'track.stop': return { action: 'track', value: step.value, do: 'stop' };
+    case 'media': return { action: 'media', do: step.value };
+    case 'spotify': return { action: 'media', value: 'spotify', do: step.value };
     default: return { action: step.do, value: step.value };
   }
 }
@@ -1205,6 +1212,14 @@ async function runAction(c) {
     case 'open':
       try {
         await aiApi.openProgram(c.value);
+        return true;
+      } catch (err) {
+        toast(String(err));
+        return false;
+      }
+    case 'media':   // Spotify, or whatever is playing (media.rs)
+      try {
+        await aiApi.media(c.do, c.value);
         return true;
       } catch (err) {
         toast(String(err));
