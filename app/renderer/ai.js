@@ -499,6 +499,7 @@ function overlayLook(extra) {
 }
 
 async function startCaptions() {
+  if (LINUX) return;   // clarus_ai can't capture programs there yet
   const c = state.captions;
   AI.capError = '';
   AI.capWaiting = '';
@@ -548,6 +549,13 @@ function restartCaptionsSoon() {
 function showCaptions() {
   if (!AI.ready) return;
   const c = state.captions;
+  if (LINUX) {   // only the title and a note
+    c.on = false;
+    $('cap-on').disabled = true;
+    const lead = $('cap-card').querySelector('.ai-lead');
+    for (const el of $('cap-card').children) if (el !== lead && !el.matches('.ai-card-head')) el.style.display = 'none';
+    lead.textContent = 'Translated captions aren\'t available on Linux yet.';
+  }
   $('cap-on').checked = c.on;
   let s = 'Off';
   if (c.on) {
@@ -1248,6 +1256,7 @@ async function runAction(c) {
       api.send({ cmd: 'record.stop' });
       return true;
     case 'captions.start':
+      if (LINUX) return false;
       if (state.captions.on) return true;
       state.captions.on = true;
       $('cap-on').checked = true;

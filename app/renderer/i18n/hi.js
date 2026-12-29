@@ -1026,4 +1026,7 @@ i18n.add('hi', {
   "Say “Clarus”, then a command, to mute your mic or change your voice without touching the keyboard.": "कीबोर्ड छुए बिना माइक म्यूट करने या आवाज़ बदलने के लिए “Clarus” बोलें, फिर कोई कमांड।",
   "Say “Clarus” 4 times, and it only answers to you.": "4 बार “Clarus” बोलें, फिर यह सिर्फ़ आपको जवाब देगा।",
   "Make your own: choose what you say and what happens.": "अपनी कमांड बनाएँ: चुनें कि आप क्या बोलेंगे और क्या होगा।",
+  "Program volumes aren't available on Linux yet.": "Linux पर प्रोग्राम वॉल्यूम अभी उपलब्ध नहीं हैं।",
+  "Translated captions aren't available on Linux yet.": "Linux पर अनुवादित कैप्शन अभी उपलब्ध नहीं हैं।",
+  "There is no virtual mic. Clarus needs PipeWire or PulseAudio to make one. Start it, then press the refresh button.": "कोई वर्चुअल माइक नहीं है। इसे बनाने के लिए Clarus को PipeWire या PulseAudio चाहिए। उसे शुरू करें, फिर रीफ़्रेश बटन दबाएँ।",
 });

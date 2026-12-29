@@ -111,6 +111,10 @@ pub fn catalog() -> Vec<Model> {
         // ---- voice commands (Vosk, Apache 2.0) ----
         Model { id: "vosk-lib", kind: "voskLib", name: "Vosk", size_mb: 14, licence: "Apache 2.0", ram_mb: 0, vram_mb: 0,
             note: "Understands the command after \"Clarus\".",
+            #[cfg(target_os = "linux")]
+            parts: vec![Part { url: "https://files.pythonhosted.org/packages/fc/ca/83398cfcd557360a3d7b2d732aee1c5f6999f68618d1645f38d53e14c9ff/vosk-0.3.45-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.whl".into(),
+                               file: "vosk.whl", zip: true, sha256: Some("25e025093c4399d7278f543568ed8cc5460ac3a4bf48c23673ace1e25d26619f"), ..Default::default() }],
+            #[cfg(not(target_os = "linux"))]
             parts: vec![Part { url: "https://files.pythonhosted.org/packages/c0/4c/deb0861f7da9696f8a255f1731bb73e9412cca29c4b3888a3fcb2a930a59/vosk-0.3.45-py3-none-win_amd64.whl".into(),
                                file: "vosk.whl", zip: true, ..Default::default() }] },
         Model { id: "vosk-en", kind: "vosk", name: "English commands", size_mb: 40, licence: "Apache 2.0", ram_mb: 300, vram_mb: 0, note: "", parts: vec![vosk("vosk-model-small-en-us-0.15")] },

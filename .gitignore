@@ -27,3 +27,8 @@ app/src-tauri/vbcable/
 *.keystore
 .env
 .env.*
+
+# Linux build output
+engine/thirdparty/deepfilternet/bin/*.so
+engine/thirdparty/rvc-native/bin/*.so
+engine/thirdparty/rvc-native/obj-linux/

@@ -2,6 +2,7 @@
 // player (a browser, VLC, Windows Media Player...). It uses the media controls
 // Windows itself shows over the volume slider, so it needs no Spotify account or
 // key, and unlike a media key it picks the player and tells whether it worked.
+// Linux has the same thing under the name MPRIS.
 
 use std::time::Duration;
 
@@ -100,7 +101,70 @@ mod win {
     }
 }
 
-#[cfg(not(windows))]
+/// Linux: MPRIS, the media controls that Spotify, browsers, VLC and most players offer on D-Bus.
+#[cfg(target_os = "linux")]
+mod win {
+    use super::*;
+    use zbus::blocking::{fdo::DBusProxy, Connection, Proxy};
+
+    const PREFIX: &str = "org.mpris.MediaPlayer2.";
+
+    fn players(bus: &Connection, what: Action, only: &str) -> zbus::Result<Vec<(Proxy<'static>, Player)>> {
+        let mut out = Vec::new();
+        for name in DBusProxy::new(bus)?.list_names()? {
+            let Some(id) = name.as_str().strip_prefix(PREFIX).map(str::to_lowercase) else { continue };
+            // playerctld only repeats another player; Clarus's own window can be a player too
+            if id.starts_with("playerctld") || id.contains("clarus") || !id.contains(only) {
+                continue;
+            }
+            // a player that closes while we look is skipped
+            let Ok(p) = Proxy::new(bus, name.to_string(), "/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2.Player") else { continue };
+            let Ok(status) = p.get_property::<String>("PlaybackStatus") else { continue };
+            let can = p.get_property::<bool>(match what {
+                Action::Play => "CanPlay",
+                Action::Pause => "CanPause",
+                Action::Next => "CanGoNext",
+                Action::Previous => "CanGoPrevious",
+            });
+            let flags = Player { spotify: id.contains("spotify"), current: status == "Paused", playing: status == "Playing", can: can.unwrap_or(false) };
+            out.push((p, flags));
+        }
+        Ok(out)
+    }
+
+    /// Ok(None): no player to do it.
+    pub fn press(what: Action, only: &str) -> Result<Option<()>, String> {
+        let failed = |e: zbus::Error| {
+            crate::log::write("media", &format!("{what:?}: {e}"));
+            NOT_NOW.to_string()
+        };
+        let bus = Connection::session().map_err(failed)?;
+        let list = players(&bus, what, only).map_err(failed)?;
+        let flags: Vec<Player> = list.iter().map(|(_, p)| *p).collect();
+        let Some(i) = choose(what, &flags) else { return Ok(None) };
+        let (player, state) = &list[i];
+        if what == Action::Play && state.playing {
+            return Ok(Some(()));
+        }
+        if !state.can {
+            return Err(NOT_NOW.to_string());
+        }
+        let method = match what {
+            Action::Play => "Play",
+            Action::Pause => "Pause",
+            Action::Next => "Next",
+            Action::Previous => "Previous",
+        };
+        player.call_method(method, &()).map_err(failed)?;
+        Ok(Some(()))
+    }
+
+    pub fn spotify_installed() -> bool {
+        !crate::util::run_tool("xdg-mime", &["query", "default", "x-scheme-handler/spotify"], 3000).stdout.is_empty()
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod win {
     use super::*;
     pub fn press(_: Action, _: &str) -> Result<Option<()>, String> { Ok(None) }
@@ -170,8 +234,8 @@ mod tests {
         assert_eq!(choose(Action::Play, &[]), None);
     }
 
-    /// Against a real player: set CLARUS_MEDIA_APP to a part of its app ID.
-    #[cfg(windows)]
+    /// Against a real player: set CLARUS_MEDIA_APP to a part of its app ID (Linux: its MPRIS name).
+    #[cfg(any(windows, target_os = "linux"))]
     #[test]
     #[ignore]
     fn real_player() {

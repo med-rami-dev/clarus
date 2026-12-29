@@ -1026,4 +1026,7 @@ i18n.add('zh', {
   "Say “Clarus”, then a command, to mute your mic or change your voice without touching the keyboard.": "说“Clarus”，再说一个命令，不碰键盘就能静音麦克风或改变声音。",
   "Say “Clarus” 4 times, and it only answers to you.": "说 4 次“Clarus”，它就只回应你。",
   "Make your own: choose what you say and what happens.": "创建你自己的命令：选择说什么，以及会发生什么。",
+  "Program volumes aren't available on Linux yet.": "Linux 上暂不支持调节程序音量。",
+  "Translated captions aren't available on Linux yet.": "Linux 上暂不支持翻译字幕。",
+  "There is no virtual mic. Clarus needs PipeWire or PulseAudio to make one. Start it, then press the refresh button.": "没有虚拟麦克风。Clarus 需要 PipeWire 或 PulseAudio 才能创建。请先启动它，然后按刷新按钮。",
 });

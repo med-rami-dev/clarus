@@ -1310,7 +1310,7 @@ function buildTrackStrip(t) {
     if (tested && Date.now() - tested.at < 8000) {
       ({ text, warn } = testNote(tested, track.output));
     }
-    else if (!state.appsSupported) text = 'Needs Windows 10 (2021 update) or newer.';
+    else if (!state.appsSupported) text = LINUX ? 'Program volumes aren\'t available on Linux yet.' : 'Needs Windows 10 (2021 update) or newer.';
     else if (empty) text = 'No program on this track yet, so it plays nothing. Pick one in the list above.';
     else if (callApp) { text = `Friends in ${callApp} would hear themselves.`; warn = true; tip = 'Send the stream mix to another output, or take this track off the stream.'; }
     else if (moving && info.reason === 'missing') { text = `Could not find ${track.output}. Pick another output.`; warn = true; }
@@ -1591,6 +1591,13 @@ const AI_TOUR = [
 ];
 
 const TOURS = { effects: EFFECTS_TOUR, mixer: MIXER_TOUR, phone: PHONE_TOUR, ai: AI_TOUR };
+if (LINUX) {   // no program tracks and no captions there yet (styles.css hides the tracks)
+  TOURS.mixer = [];
+  TOURS.ai = AI_TOUR.filter((s) => !['Translated captions', 'Who to listen to'].includes(s.title));
+  document.body.classList.add('linux');
+  $('update-check').closest('.settings-group').hidden = true;   // Clarus doesn't update itself there
+  $('reset-text').textContent = 'Program volumes aren\'t available on Linux yet.';
+}
 const tour = { el: null, page: '', steps: [], step: 0, frame: 0, last: '', at: null };
 const tourStill = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -1704,7 +1711,7 @@ function showTourStep(step) {
 }
 
 function startTour() {
-  if (tour.el) return;
+  if (tour.el || !TOURS[state.page].length) return;
   if (settingsOpen()) showSettings(false);
   tour.page = state.page;
   tour.steps = TOURS[tour.page];
@@ -2093,6 +2100,7 @@ function showPage(page) {
   $('mixer').hidden = state.page !== 'mixer';
   $('phone').hidden = state.page !== 'phone';
   $('ai').hidden = state.page !== 'ai';
+  $('tour-start').hidden = !TOURS[state.page].length;
   document.body.classList.toggle('page-mixer', state.page === 'mixer');
   document.body.classList.toggle('page-phone', state.page === 'phone');
   document.body.classList.toggle('page-ai', state.page === 'ai');
@@ -3049,9 +3057,11 @@ function openCard(el, open) {
 // Windows adds the driver name in brackets, which is how both are recognised here.
 // Newer VB-Cable also has a 16-channel input with the same driver, so Windows can
 // list two "Clarus Send" devices and the second gets "(2)" after its name.
+const NO_LINUX_MIC = 'There is no virtual mic. Clarus needs PipeWire or PulseAudio to make one. Start it, then press the refresh button.';
 const CABLE_DRIVER = /\(VB-Audio Virtual Cable\)\s*(\(\d+\))?\s*$/i;
-const isCable = (name) => CABLE_DRIVER.test(name) || /cable input/i.test(name);
-const isCableMic = (name) => CABLE_DRIVER.test(name) || /cable output/i.test(name);
+// On Linux Clarus makes both sides itself (engine/Source/PulseAudio.h), under these names.
+const isCable = (name) => (LINUX ? name === 'Clarus Send' : CABLE_DRIVER.test(name) || /cable input/i.test(name));
+const isCableMic = (name) => (LINUX ? name === 'Clarus Mic' : CABLE_DRIVER.test(name) || /cable output/i.test(name));
 const shortName = (name) => name.replace(CABLE_DRIVER, '').trim();
 // The Clarus virtual mic among the outputs: VB-Cable itself before look-alikes
 // such as "CABLE-A Input (VB-Audio Cable A)"
@@ -3066,13 +3076,13 @@ const clarusMicLabel = () => {
 /** The name games and Discord show for the virtual mic right now. */
 function virtualMicName() {
   const mic = state.devices.inputs.find(isCableMic);
-  return mic ? shortName(mic) : 'CABLE Output';
+  return mic ? shortName(mic) : (LINUX ? 'Clarus Mic' : 'CABLE Output');
 }
 const cableRenamed = () => /^clarus/i.test(virtualMicName());
 
 // Inputs that are not a real microphone: they carry whatever another program
 // feeds them, and stay silent when that program is closed.
-const isVirtualInput = (name) => /voicemeeter|cable output|vb-audio|virtual|stereo mix|steam streaming|sonar/i.test(name);
+const isVirtualInput = (name) => isCableMic(name) || /voicemeeter|cable output|vb-audio|virtual|stereo mix|steam streaming|sonar/i.test(name);
 
 // Real microphones first, virtual devices in their own group underneath. The Clarus mic
 // is left out: it carries what Clarus sends, so it is never the mic you speak into.
@@ -3175,7 +3185,7 @@ function outputStatus() {
   if (!state.gotDevices) return { tone: 'idle', text: '' };
 
   let action = null;
-  if (!cable) action = { label: 'Get VB-CABLE', run: () => api.openCablePage() };
+  if (!cable) action = LINUX ? null : { label: 'Get VB-CABLE', run: () => api.openCablePage() };
   else if (state.output !== cable) action = { label: 'Use virtual mic', run: () => chooseDevice('output', cable) };
 
   if (state.output && state.output === cable) {
@@ -3187,7 +3197,7 @@ function outputStatus() {
   if (!state.output) {
     return {
       tone: 'warn',
-      text: 'VB-CABLE isn\'t installed, so there is no virtual mic yet. Get it from VB-Audio, install it, then restart Windows.',
+      text: LINUX ? NO_LINUX_MIC : 'VB-CABLE isn\'t installed, so there is no virtual mic yet. Get it from VB-Audio, install it, then restart Windows.',
       action,
     };
   }
@@ -3278,10 +3288,11 @@ function showRenameSetting() {
   const box = $('rename-setting');
   if (!box) return;
   const installed = state.devices.outputs.some(isCable);
-  const renamedInWindows = installed && (cableRenamed() || /^(micfog|micforge)/i.test(virtualMicName()));
+  const renamedInWindows = !LINUX && installed && (cableRenamed() || /^(micfog|micforge)/i.test(virtualMicName()));
   let text;
   if (cableInstalling) text = 'Installing VB-CABLE. Windows asks for permission...';
   else if (renameNote) text = renameNote;
+  else if (!installed && LINUX) text = NO_LINUX_MIC;
   else if (!installed) text = cableBundled
     ? 'VB-CABLE isn\'t installed, so there is no virtual mic yet. Install it here (Windows asks for permission), then restart Windows.'
     : 'VB-CABLE isn\'t installed, so there is no virtual mic yet. Get it from VB-Audio, install it, then restart Windows.';
@@ -3290,7 +3301,8 @@ function showRenameSetting() {
   $('rename-text').textContent = text;
   $('rename-title').textContent = installed ? clarusMicLabel() : 'Clarus Mic';
   $('cable-install').hidden = installed || !cableBundled;
-  $('cable-get').hidden = installed;
+  $('cable-get').hidden = installed || LINUX;
+  $('cable-credit').hidden = LINUX;
   $('rename-off').hidden = !renamedInWindows;
   $('cable-install').disabled = $('rename-off').disabled = renaming || cableInstalling;
 }

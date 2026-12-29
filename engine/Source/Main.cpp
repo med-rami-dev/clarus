@@ -29,12 +29,14 @@
 #include "AppRouter.h"
 #include "CableNames.h"
 #include "DefaultMic.h"
+#include "PulseAudio.h"
 #include "PhoneMic.h"
 #include "AiLink.h"
 #include "RoomCheck.h"
 #include "VoicePreview.h"
 
 #include <array>
+#include <csignal>
 #include <iostream>
 #include <mutex>
 #include <string>
@@ -419,6 +421,24 @@ private:
     //==========================================================================
     void selectDeviceType()
     {
+       #if JUCE_LINUX
+        auto pulse = std::make_unique<clarus::PulseDeviceType>();
+        pulse->onServerBack = [this, type = pulse.get()]
+        {
+            if (! running.load()) return true;
+            const auto input = lastOpen["input"].toString(), output = lastOpen["output"].toString();
+            if ((! phoneSource.load() && ! type->getDeviceNames (true).contains (input))
+                || (output.isNotEmpty() && ! type->getDeviceNames (false).contains (output)))
+                return false;
+            openDevices (var (lastOpen));
+            return true;
+        };
+        const auto name = pulse->getTypeName();
+        deviceManager.addAudioDeviceType (std::move (pulse));
+        deviceManager.setCurrentAudioDeviceType (name, true);
+        return;
+       #endif
+
         // "Windows Audio" is JUCE's name for WASAPI shared mode, which lets the
         // mic stay usable by other programs. Elsewhere, take the first type.
         auto& types = deviceManager.getAvailableDeviceTypes();
@@ -437,6 +457,7 @@ private:
     void openDevices (const var& msg)
     {
         closeDevices();
+        lastOpen = msg;
 
         // The phone as the mic: no input device is opened, the sound comes from the network
         phoneSource = msg["source"].toString() == "phone";
@@ -1554,13 +1575,19 @@ private:
 
     //==========================================================================
     AudioDeviceManager deviceManager;
+    var lastOpen;                           // the last "open" command, to open again after the sound server restarts
     AudioFormatManager formatManager;
     clarus::DspChain chain;
     clarus::AiLink aiLink;
     clarus::SoundPlayer player;
     clarus::AppMixer apps;
     clarus::AppRouter router;               // each program's own volume and output in Windows
-    clarus::DefaultMic defaultMic { std::make_unique<clarus::WindowsMicSystem>(), clarus::DefaultMic::journalFile() };   // puts the old default back when it goes
+   #if JUCE_LINUX
+    using SystemMics = clarus::PulseMicSystem;
+   #else
+    using SystemMics = clarus::WindowsMicSystem;
+   #endif
+    clarus::DefaultMic defaultMic { std::make_unique<SystemMics>(), clarus::DefaultMic::journalFile() };   // puts the old default back when it goes
     Array<clarus::AppChoice> appChoices;
     std::array<clarus::RouteState, clarus::numAppTracks> routeStates {};
     std::array<clarus::OutputCheck, clarus::numAppTracks> outputChecks {};
@@ -1744,6 +1771,14 @@ int main (int argc, char* argv[])
     // Reporting: Clarus sees it exit and starts it again.
     SetErrorMode (SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
    #endif
+   #if JUCE_LINUX
+    // Signing out sends SIGTERM to every program at once. A thread below waits for it (all
+    // threads started from here on leave it alone) and quits as usual, which puts the
+    // default mic back.
+    sigset_t endSignals;
+    sigemptyset (&endSignals);
+    for (int s : { SIGTERM, SIGINT, SIGHUP }) sigaddset (&endSignals, s);
+   #endif
     const StringArray args (argv + 1, argc - 1);
 
     if (args.size() >= 3 && args[0] == "--process")
@@ -1771,8 +1806,20 @@ int main (int argc, char* argv[])
     if (args.contains ("--rename-cable") || args.contains ("--restore-cable"))
         return clarus::renameCableDevices (args.contains ("--restore-cable"));
 
+   #if JUCE_LINUX
+    pthread_sigmask (SIG_BLOCK, &endSignals, nullptr);
+   #endif
     ScopedJuceInitialiser_GUI juceInit;
-    Engine engine;
+   #if JUCE_LINUX
+    std::thread ([endSignals]
+    {
+        int which = 0;
+        sigwait (&endSignals, &which);
+        MessageManager::callAsync ([] { MessageManager::getInstance()->stopDispatchLoop(); });
+    }).detach();
+   #endif
+    auto engineHolder = std::make_unique<Engine>();
+    auto& engine = *engineHolder;
 
     if (args.contains ("--list-devices"))
     {
@@ -1803,5 +1850,11 @@ int main (int argc, char* argv[])
 
     reader.detach();
     MessageManager::getInstance()->runDispatchLoop();
+    engineHolder.reset();   // puts the default mic and every program's sound back
+
+   #if JUCE_LINUX
+    // A normal exit waits for stdin, which the reader thread holds until the app closes it
+    std::_Exit (0);
+   #endif
     return 0;
 }

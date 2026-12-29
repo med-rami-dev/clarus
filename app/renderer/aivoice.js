@@ -9,7 +9,8 @@
 const AI_EFFECT = 16;
 const AIV_PARTS = ['rvc-hubert', 'rvc-rmvpe'];
 const AIV_DELAYS = [['low', 'Low', 0.08], ['normal', 'Normal', 0.12], ['steady', 'Steady', 0.2]];
-const AIV_DEVICES = [['auto', 'Auto'], ['gpu', 'Graphics card'], ['cpu', 'CPU']];
+// On Linux the AI voices run on the CPU only (the graphics card part needs DirectML)
+const AIV_DEVICES = LINUX ? [['cpu', 'CPU']] : [['auto', 'Auto'], ['gpu', 'Graphics card'], ['cpu', 'CPU']];
 
 const AIV = {
   voices: [],        // [{ name, sizeMb, hasIndex }]
@@ -27,7 +28,7 @@ function aiVoiceLoad(saved) {
     voice: typeof a.voice === 'string' ? a.voice : '',
     pitch: Number.isFinite(a.pitch) ? Math.max(-24, Math.min(24, a.pitch)) : 0,
     delay: AIV_DELAYS.some(([k]) => k === a.delay) ? a.delay : 'normal',
-    device: AIV_DEVICES.some(([k]) => k === a.device) ? a.device : 'auto',
+    device: AIV_DEVICES.some(([k]) => k === a.device) ? a.device : AIV_DEVICES[0][0],
   };
   api.voices.list().then((list) => { AIV.voices = list || []; aiVoiceShow(); aiVoiceSync(); }).catch(() => {});
 }

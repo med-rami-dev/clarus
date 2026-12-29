@@ -48,18 +48,20 @@ if (df) {
 }
 
 // The AI voices engine (rvc-native, MIT) is another library the engine loads at run
-// time. Windows only: a ready-built clarus_rvc.dll is in engine/thirdparty/rvc-native/bin.
-if (process.platform === 'win32') {
+// time. A ready-built clarus_rvc.dll is in engine/thirdparty/rvc-native/bin; on Linux
+// build-so.sh there makes libclarus_rvc.so.
+{
+  const rvcName = process.platform === 'win32' ? 'clarus_rvc.dll' : 'libclarus_rvc.so';
   const rvcCandidates = [
-    path.join(path.dirname(engine), 'clarus_rvc.dll'),
-    path.join(__dirname, '..', '..', 'engine', 'thirdparty', 'rvc-native', 'bin', 'clarus_rvc.dll'),
+    path.join(path.dirname(engine), rvcName),
+    path.join(__dirname, '..', '..', 'engine', 'thirdparty', 'rvc-native', 'bin', rvcName),
   ];
   const rvc = rvcCandidates.find((p) => fs.existsSync(p));
   if (rvc) {
-    fs.copyFileSync(rvc, path.join(outDir, 'clarus_rvc.dll'));
+    fs.copyFileSync(rvc, path.join(outDir, rvcName));
     console.log('Copied', rvc, '->', outDir);
   } else {
-    console.warn('clarus_rvc.dll not found, AI voices will not be available.');
+    console.warn(`${rvcName} not found, AI voices will not be available.`);
   }
 }
 

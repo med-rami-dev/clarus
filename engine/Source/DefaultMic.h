@@ -220,7 +220,7 @@ private:
     HRESULT com;
 };
 
-#else
+#elif ! JUCE_LINUX   // Linux: PulseMicSystem in PulseAudio.h
 
 struct WindowsMicSystem final : MicSystem
 {

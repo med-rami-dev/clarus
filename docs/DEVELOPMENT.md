@@ -5,7 +5,7 @@ How Clarus is put together, how to build it and how to test the sound processing
 ## How it is built
 
 - `engine/` is the audio engine, in C++ on [JUCE](https://juce.com), using
-  WASAPI on Windows. It is a small program with no window.
+  WASAPI on Windows and PipeWire or PulseAudio on Linux. It is a small program with no window.
 - `app/` is the interface: HTML and JavaScript in `app/renderer`, shown in a
   [Tauri](https://tauri.app) window. The Rust side in `app/src-tauri` starts the
   engine and talks to it with one JSON message per line (commands in, events
@@ -59,6 +59,45 @@ quick development build of the same app.
 The first build downloads JUCE and the Rust crates and takes a few minutes. If you push the
 project to GitHub, the included workflow builds the installer for you on every
 push (Actions tab, "Build (Windows)").
+
+## Build on Linux
+
+Clarus needs PipeWire (with `pipewire-pulse`) or PulseAudio, which every current desktop
+has. On Ubuntu 22.04 or newer, or Debian 12 or newer, install once:
+
+```
+sudo apt install build-essential cmake git pkg-config libpulse-dev libasound2-dev libfreetype6-dev \
+  libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+```
+
+plus Node.js 20 or newer and Rust from [rustup.rs](https://rustup.rs). Then, in the project folder:
+
+```
+sh build-linux.sh
+```
+
+It makes a `.deb` and an `.AppImage` under `app/src-tauri/target/release/bundle`. The
+"Build (Linux)" workflow does the same on Ubuntu 22.04.
+
+There is no driver to install: the engine asks the sound server for two devices, "Clarus Send"
+(where Clarus sends the voice) and "Clarus Mic" (the mic games and Discord pick). They stay until
+you sign out. See `engine/Source/PulseAudio.h`.
+
+What is different from Windows:
+
+- Program volumes, moving programs to another output and translated captions are not available yet.
+- AI voices run on the CPU only.
+- Clarus does not update itself: download the new version from the releases page.
+- Start at sign-in is off until you turn it on in Settings.
+- The mute shortcut works on X11. On Wayland, most desktops don't let a program see keys pressed in other windows.
+- GNOME shows tray icons only with the AppIndicator extension (Ubuntu has it). Without it, open Clarus again to get its window back.
+
+`tools/linux_audio_test.py` checks the sound path end to end with a pretend mic. It uses your running
+sound server and changes the default mic while it runs:
+
+```
+python3 tools/linux_audio_test.py app/engine-bin/clarus_engine
+```
 
 ## Test the processing without a microphone
 

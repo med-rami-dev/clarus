@@ -86,7 +86,81 @@ mod imp {
     }
 }
 
-#[cfg(not(windows))]
+/// Linux: ~/.config/autostart/clarus.desktop, which every desktop reads at sign-in
+/// (and lists in its own startup settings).
+#[cfg(target_os = "linux")]
+mod imp {
+    use std::fs;
+    use std::path::{Path, PathBuf};
+
+    fn file() -> PathBuf {
+        let config = std::env::var_os("XDG_CONFIG_HOME")
+            .map(PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
+            .unwrap_or_default();
+        config.join("autostart").join("clarus.desktop")
+    }
+
+    /// An AppImage runs from a temporary folder: the file you downloaded is in $APPIMAGE.
+    fn exe() -> PathBuf {
+        std::env::var_os("APPIMAGE").map(PathBuf::from).or_else(|| std::env::current_exe().ok()).unwrap_or_default()
+    }
+
+    /// Quoted for Exec= (Desktop Entry Specification): the string rules, then the quoting rules.
+    pub(super) fn entry(exe: &Path) -> String {
+        let mut quoted = String::new();
+        for c in exe.display().to_string().chars() {
+            match c {
+                '\\' => quoted.push_str(r"\\\\"),
+                '"' | '`' | '$' => { quoted.push_str(r"\\"); quoted.push(c) }
+                '%' => quoted.push_str("%%"),
+                _ => quoted.push(c),
+            }
+        }
+        format!("[Desktop Entry]\nType=Application\nName=Clarus\nExec=\"{quoted}\" --autostart\nIcon=clarus\nTerminal=false\nX-GNOME-Autostart-enabled=true\n")
+    }
+
+    /// Desktops switch an entry off with one of these lines instead of deleting it.
+    pub(super) fn switched_on(text: &str) -> bool {
+        !text.lines().any(|l| matches!(l.trim(), "Hidden=true" | "X-GNOME-Autostart-enabled=false"))
+    }
+
+    pub fn supported() -> bool { !cfg!(debug_assertions) }
+
+    pub fn enabled() -> bool { fs::read_to_string(file()).is_ok_and(|t| switched_on(&t)) }
+
+    pub fn set(enabled: bool) {
+        let file = file();
+        if !enabled {
+            let _ = fs::remove_file(file);
+            return;
+        }
+        let _ = fs::create_dir_all(file.parent().unwrap());
+        if let Err(e) = fs::write(&file, entry(&exe())) {
+            crate::log::write("app", &format!("can't write {}: {e}", file.display()));
+        }
+    }
+
+    /// Off until you turn it on in Settings; an AppImage that moved gets its new place.
+    pub fn apply_default() {
+        if supported() && enabled() {
+            set(true);
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        #[test]
+        fn autostart_entry() {
+            assert!(entry(Path::new("/opt/My Apps/100%$/clarus")).contains(r#"Exec="/opt/My Apps/100%%\\$/clarus" --autostart"#));
+            assert!(switched_on(&entry(Path::new("/usr/bin/clarus"))));
+            assert!(!switched_on("[Desktop Entry]\nHidden=true\n"));
+        }
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 mod imp {
     pub fn supported() -> bool { false }
     pub fn enabled() -> bool { false }

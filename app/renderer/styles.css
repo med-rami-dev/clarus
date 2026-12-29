@@ -1464,3 +1464,7 @@ html:not([lang="en"]) .tile { --row-label: 108px; }
 .fx-rule > span { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 :is(output, .device-db, .strip-db, .card-summary) { font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .fx-ring, .fx-tools-open .caret { transition: none; } .fx-shine::after { animation: none; } }
+
+/* Linux: only the mic in the mixer, programs can't be mixed there yet */
+body.linux .strip[data-track], body.linux .streamer-bar { display: none; }
+body.linux .strips { grid-template-columns: minmax(0, 260px); }

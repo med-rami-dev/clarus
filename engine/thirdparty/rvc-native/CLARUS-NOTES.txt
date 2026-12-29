@@ -26,3 +26,6 @@ Models it needs (not in the installer; Clarus downloads them the first time):
 
 Rebuild the DLL
   sh build-dll.sh      (needs x86_64-w64-mingw32-g++-posix)
+
+Linux
+  sh build-so.sh       makes bin/libclarus_rvc.so (GCC 11 or newer). CPU only.

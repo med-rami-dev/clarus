@@ -52,6 +52,15 @@ if(WIN32)
     target_link_libraries(clarus_engine PRIVATE mmdevapi ole32)   # ole32: renaming the VB-Cable devices
 endif()
 
+# Linux: PipeWire or PulseAudio through libpulse (Source/PulseAudio.h). JUCE's own ALSA
+# and JACK backends are not used.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
+    target_link_libraries(clarus_engine PRIVATE PkgConfig::PULSE)
+    target_compile_definitions(clarus_engine PRIVATE JUCE_ALSA=0 JUCE_JACK=0)
+endif()
+
 # DeepFilterNet (the "High quality" noise removal) is a separate library that the
 # engine loads at run time, built from Rust. A ready-built clarus_df.dll is in
 # thirdparty/deepfilternet/bin; see CLARUS-NOTES.txt there to rebuild it. It is
@@ -67,22 +76,19 @@ if(EXISTS ${CLARUS_DF_LIB})
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CLARUS_DF_LIB} $<TARGET_FILE_DIR:clarus_engine>)
 endif()
 
-# AI voices (RVC, Windows): rvc-native (MIT) in its own library, clarus_rvc.dll, built
-# with MinGW (see thirdparty/rvc-native/CLARUS-NOTES.txt) and loaded at run time.
+# AI voices (RVC): rvc-native (MIT) in its own library, loaded at run time. Windows:
+# clarus_rvc.dll, built with MinGW; Linux: libclarus_rvc.so, from build-so.sh (see
+# thirdparty/rvc-native/CLARUS-NOTES.txt).
 # Copied next to clarus_engine.exe; without it the AI voices just say they can't start.
 set(CLARUS_RVC_LIB ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/rvc-native/bin/clarus_rvc.dll)
-if(WIN32 AND EXISTS ${CLARUS_RVC_LIB})
+if(NOT WIN32)
+    set(CLARUS_RVC_LIB ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/rvc-native/bin/libclarus_rvc.so)
+endif()
+if(EXISTS ${CLARUS_RVC_LIB})
     add_custom_command(TARGET clarus_engine POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CLARUS_RVC_LIB} $<TARGET_FILE_DIR:clarus_engine>)
 endif()
 target_include_directories(clarus_engine PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/rvc-native/include)
-
-# Only for compiling on a Linux machine that has no ALSA headers (CI / testing
-# the file-processing mode). Never needed on Windows.
-option(CLARUS_NO_LINUX_AUDIO "Build without ALSA/JACK on Linux" OFF)
-if(CLARUS_NO_LINUX_AUDIO)
-    target_compile_definitions(clarus_engine PRIVATE JUCE_ALSA=0 JUCE_JACK=0)
-endif()
 
 target_link_libraries(clarus_engine
     PRIVATE
