@@ -499,6 +499,7 @@ function overlayLook(extra) {
 }
 
 async function startCaptions() {
+  if (LINUX) return;   // clarus_ai can't capture programs there yet
   const c = state.captions;
   AI.capError = '';
   AI.capWaiting = '';
@@ -548,6 +549,12 @@ function restartCaptionsSoon() {
 function showCaptions() {
   if (!AI.ready) return;
   const c = state.captions;
+  if (LINUX) {   // only the title and a note
+    c.on = false;
+    $('cap-on').disabled = true;
+    for (const el of $('cap-card').children) if (!el.matches('.ai-card-head, .ai-lead')) el.style.display = 'none';
+    $('cap-card').querySelector('.ai-lead').textContent = 'Translated captions aren\'t available on Linux yet.';
+  }
   $('cap-on').checked = c.on;
   let s = 'Off';
   if (c.on) {
@@ -908,7 +915,8 @@ function normPhrase(text) {
 
 const trackChoices = () => (state.tracks && state.tracks.length ? state.tracks : TRACKS).map((t) => [t.name, t.name]);
 
-const MEDIA = [['play', 'Play'], ['pause', 'Pause'], ['next', 'Next song'], ['previous', 'Previous song']];
+const MEDIA = [['play', 'Play'], ['pause', 'Pause'], ['next', 'Next song or video'], ['previous', 'Previous song or video']];
+const SPOTIFY = [['play', 'Play'], ['pause', 'Pause'], ['next', 'Next song'], ['previous', 'Previous song']];
 
 const STEP_TYPES = [
   { do: 'mute', name: 'Mute my mic', label: () => 'mutes your mic' },
@@ -920,8 +928,8 @@ const STEP_TYPES = [
   { do: 'mic', name: 'Switch microphone', choices: () => state.devices.inputs.map((n) => [n, n]), label: (n) => `switches to ${n}` },
   { do: 'track.share', name: 'Let others hear a track', choices: trackChoices, label: (n) => `lets others hear the ${n} track` },
   { do: 'track.stop', name: 'Stop sharing a track', choices: trackChoices, label: (n) => `stops sharing the ${n} track` },
-  { do: 'media', name: 'Control your music', choices: () => MEDIA, label: (n) => `presses “${n}” in your music player` },
-  { do: 'spotify', name: 'Control Spotify', choices: () => MEDIA, label: (n) => `presses “${n}” in Spotify` },
+  { do: 'media', name: 'Control music and videos', choices: () => MEDIA, label: (n) => `presses “${n}” in any player: Spotify, YouTube, VLC…` },
+  { do: 'spotify', name: 'Control Spotify', choices: () => SPOTIFY, label: (n) => `presses “${n}” in Spotify` },
   { do: 'captions.start', name: 'Start live captions', label: () => 'starts live captions' },
   { do: 'captions.stop', name: 'Stop live captions', label: () => 'stops live captions' },
   { do: 'record.start', name: 'Start recording', label: () => 'starts recording' },
@@ -1247,6 +1255,7 @@ async function runAction(c) {
       api.send({ cmd: 'record.stop' });
       return true;
     case 'captions.start':
+      if (LINUX) return false;
       if (state.captions.on) return true;
       state.captions.on = true;
       $('cap-on').checked = true;
